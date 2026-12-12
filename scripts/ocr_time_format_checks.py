@@ -31,7 +31,7 @@ def verify_time_format(request, wait_for, fixture):
     wait_for(lambda s: s['main']['display'] == '55.4')
     time.sleep(1.2)
     assert request('/api/state')['main']['remaining_seconds'] == 55.4, 'OCR ticked independently'
-    for update, reading in [({'text': '59.99'}, 'malformed'), ({'text': '0.0', 'state': 'FailedFilter'}, 'rejected'),
+    for update, reading in [({'text': '59.999'}, 'malformed'), ({'text': '0.0', 'state': 'FailedFilter'}, 'rejected'),
                             ({'state': 'Empty'}, 'rejected'), ({'missing': True}, 'missing'), ({'status': 503}, 'unavailable')]:
         fixture.update(update)
         state = wait_for(lambda s: s['ocr']['reading'] == reading)
@@ -66,7 +66,7 @@ def verify_time_format_ui(base, request, wait_for, fixture, root):
     request('/api/ocr/manual', {'target': 'main'})
     fixture.update(text='01:00', state='Success', status=200, missing=False, delay=0)
     wait_for(lambda s: s['ocr']['can_follow'])
-    output = root / '.test' / 'release-v0.1.3'
+    output = root / '.test' / 'release-v0.1.4-seconds'
     output.mkdir(exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium') or shutil.which('google-chrome'))

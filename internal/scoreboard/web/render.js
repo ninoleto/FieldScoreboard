@@ -19,19 +19,22 @@
   node.append(bar);
  }
  // Stable, naturally sized columns keep seconds in place when prefixes and
- // tenths appear/disappear. Reserved glyphs are CSS sizing, never fake spaces
+ // fractions appear/disappear. Reserved glyphs are CSS sizing, never fake spaces
  // or accessible text. Manual clocks retain their original plain rendering.
  function clockText(node,clock){
-  const key=JSON.stringify([clock.display,clock.display_style,clock.display_tenths]);
+  const digits=clock.display_fraction_digits??(clock.display_tenths?1:0),minuteDigits=clock.display_minute_digits??2;
+  const key=JSON.stringify([clock.display,clock.display_style,digits,minuteDigits]);
   if(node.dataset.value===key)return;
   node.dataset.value=key;
-  // Clean tenths use the original natural text box and element anchor.
-  if(!clock.display_style||(clock.display_style==='clean'&&clock.display_tenths)){node.textContent=clock.display;return}
+  // Clean fractions use the original natural text box and element anchor.
+  if(!clock.display_style||(clock.display_style==='clean'&&digits>0)){node.textContent=clock.display;return}
   const [whole,fraction]=clock.display.split('.'),colon=whole.lastIndexOf(':');
   const minutes=colon<0?'':whole.slice(0,colon),seconds=whole.slice(colon+1);
+  // Hidden second padding keeps the existing right-aligned seconds column.
+  // Clean fractions above retain natural width with the saved element anchor.
   const run=document.createElement('span');run.className='clock-run';
-  for(const [kind,value,reserve] of [['minutes',minutes,'0'.repeat(Math.max(2,minutes.length))],['colon',colon<0?'':':',':'],['seconds',seconds,'00'],['tenths',fraction===undefined?'':'.'+fraction,clock.display_tenths?'.0':'']]){
-   if(kind==='tenths'&&!clock.display_tenths)continue;
+  for(const [kind,value,reserve] of [['minutes',minutes,'0'.repeat(Math.max(minuteDigits,minutes.length))],['colon',colon<0?'':':',':'],['seconds',seconds,'00'],['tenths',fraction===undefined?'':'.'+fraction,digits?'.'+'0'.repeat(digits):'']]){
+   if(kind==='tenths'&&!digits)continue;
    const part=document.createElement('span');part.className='clock-part clock-'+kind;part.dataset.reserve=reserve;
    const text=document.createElement('span');text.className='clock-text';text.textContent=value;part.append(text);run.append(part);
   }

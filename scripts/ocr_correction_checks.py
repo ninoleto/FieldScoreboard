@@ -16,6 +16,7 @@ def verify_recognition_formats(request, wait_for, fixture):
             for precision in ('SS', 'SS.t'):
                 for style, prefix in [('visible', '00:'), ('invisible', ':'), ('clean', '')]:
                     state = request('/api/ocr/time-format', {'enabled': enabled, 'final_minute_format': precision, 'final_minute_style': style})
+                    if style == 'visible' and format == 'M:SS': prefix = '0:'
                     want = prefix + ('48.2' if precision == 'SS.t' else '48') if enabled else expected
                     assert state['main']['remaining_seconds'] == 48.2 and state['main']['display'] == want
                     assert state['ocr']['following'] and state['layout']['main_clock_format'] == format
@@ -24,7 +25,7 @@ def verify_recognition_formats(request, wait_for, fixture):
         wait_for(lambda s: s['main']['remaining_seconds'] == 48.1)
         fixture['text'] = '48.2'
         state = wait_for(lambda s: s['main']['remaining_seconds'] == 48.2)
-        for update, reading in [({'text': '48.22'}, 'malformed'), ({'text': '00:48.2'}, 'malformed'),
+        for update, reading in [({'text': '48.222'}, 'malformed'), ({'text': '00:48.2'}, 'malformed'),
                                 ({'text': '0.0', 'state': 'FailedFilter'}, 'rejected'), ({'missing': True}, 'missing'), ({'status': 503}, 'unavailable')]:
             fixture.update(update)
             held = wait_for(lambda s: s['ocr']['reading'] == reading)

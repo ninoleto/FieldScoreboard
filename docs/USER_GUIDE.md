@@ -1,10 +1,10 @@
 # Field Scoreboard user guide
 
-[Download and quick start](../README.md) · [Companion setup](COMPANION_SETUP.md) · [v0.1.3 verification](VERIFICATION-v0.1.3.md)
+[Download and quick start](../README.md) · [Bitfocus Companion setup](COMPANION_SETUP.md) · [v0.1.4 verification](VERIFICATION-v0.1.4-release.md)
 
 ## Starting and stopping
 
-Download v0.1.3 from the [release page](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.3) and extract the complete Windows or Linux ZIP into a writable folder. On Windows, double-click `fieldscoreboard.exe` to start. Windows x64 has a GUI executable (`fieldscoreboard.exe`) and a diagnostic console executable (`fieldscoreboard-console.exe`); both use the native tray. Double-click the tray icon to reopen the control panel. Right-click for Open Field Scoreboard, Open data folder or Exit Field Scoreboard. Closing a browser tab does not stop the server or clocks.
+Download v0.1.4 from the [release page](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.4) and extract the complete Windows or Linux ZIP into a writable folder. See the [package and rehearsal instructions](RELEASE_NOTES-v0.1.4.md#packages-and-isolated-rehearsal) before a broadcast. On Windows, double-click `fieldscoreboard.exe` to start. Windows x64 has a GUI executable (`fieldscoreboard.exe`) and a diagnostic console executable (`fieldscoreboard-console.exe`); both use the native tray. Double-click the tray icon to reopen the control panel. Right-click for Open Field Scoreboard, Open data folder or Exit Field Scoreboard. Closing a browser tab does not stop the server or clocks.
 
 For Windows portable storage, use `start-portable.cmd`. For Linux portable storage, open a terminal in the extracted folder:
 
@@ -19,11 +19,13 @@ Do not start two instances using the same configuration or listening port. A por
 
 ## Operating a match
 
-In v0.1.3, **ScoreSight → Match clock → Automatically change clock format in the final minute** is off by default. Match OCR accepts final-minute readings such as `55.4` with the toggle either on or off. Enable it to show `MM:SS` from 60 seconds upward, switching to `SS` below one minute. Under **Time precision**, choose **Tenths of a second — 30.6** to show `55.4`; SS shows `55`, omitting the tenth without rounding up. A reset to `20:00` restores `MM:SS` automatically. The source value stays exact and held between accepted readings; Field Scoreboard never generates its own OCR countdown. Preview and OBS share the formatted value.
+In v0.1.4, **ScoreSight → Match clock → Automatically change clock format in the final minute** remains off by default. Recognition always accepts M:SS / MM:SS or final-minute seconds with zero, one or two fractional digits. `59.99`, `9.75` and `00.01` remain exact and held until another accepted observation; there is no independent OCR countdown. Use the [hundredths-capable ScoreSight regex](RELEASE_NOTES-v0.1.4.md#scoresight-setup-for-hundredths) so the upstream filter accepts these readings.
 
-**Final-minute appearance** chooses **Show zeros** (`00:55` / `00:55.4`), **Hide zeros** (`:55` / `:55.4`) or **Seconds only** (`55` / `55.4`, default). The precision choices are **Whole seconds — 30** (`SS`) and **Tenths of a second — 30.6** (`SS.t`). Appearance examples update to 00:30 / :30 / 30 or 00:30.6 / :30.6 / 30.6 as precision changes. The dialog descriptions explain each style; the saved values remain `visible`, `invisible` and `clean`. Whole seconds retain the minute/colon space so seconds stay aligned; visible/invisible-zero styles with tenths retain their prefix alignment. Clean SS.t uses the natural text width of `55.4`, with no hidden prefix, and respects the saved left/center/right anchor in editor, preview and OBS. These are output styles; source input still uses strict MM:SS or SS/SS.t.
+When automatic formatting is enabled and Match OCR is following, minutes/seconds are shown at or above 60 seconds using **Match clock → Output format**: `MM:SS` pads minutes (`08:24`), while `M:SS` does not (`8:24`). Other output formats retain two minute digits during automatic output. Below one minute, **Time precision** offers **Whole seconds — 30**, **Tenths of a second — 30.6**, or **Hundredths of a second — 30.65**. Lower precision truncates the observation: 30.65 becomes 30 or 30.6. Higher precision appends zeros: 30.6 becomes 30.60. **Leading zero below 10 seconds** chooses **Show leading zero — 09** (default) or **Hide leading zero — 9**, only below 10 seconds during automatic final-minute output. All precisions follow this choice: `09` / `9`, `09.8` / `9.8`, and `09.85` / `9.85`. Zero displays as `00` / `0`, `00.0` / `0.0`, or `00.00` / `0.00`; internal values remain exact.
 
-The preference saves immediately, separately from layouts/presets, and only overrides the display while match-clock OCR is following. Your manual Output format remains saved. Take manual control, Disconnect or an explicit reconnect restores that format with the same paused time, including tenths; normal manual countdown rounding then applies (55.4 seconds appears as `00:56` in manual MM:SS). Restart retains the preference but starts disconnected/manual with Ready clocks. With this setting off, OCR still accepts exact decimal readings and uses the existing Match Clock Output format, including its manual rounding. For `48.2`, countdown MM:SS shows `00:49`, M:SS `0:49`, HH:MM:SS `00:00:49`, SS `49`, and MM:SS.t `00:48.2`. The output menu is unchanged; selecting a format never grants OCR ownership. See [isolated rehearsal](RELEASE_NOTES-v0.1.3.md#isolated-rehearsal).
+**Final-minute appearance** appears before **Leading zero below 10 seconds** and retains **Show zeros**, **Hide zeros** and **Seconds only** (default). Its examples always use 29 seconds: `00:29`, `:29`, `29`; tenths add `.8` and hundredths add `.85`. Leading-zero examples separately use `09` / `9`, `09.8` / `9.8`, or `09.85` / `9.85`. Both selectors update with precision in the existing large choice dialog. Changing either preference preserves the other. Hiding the leading zero affects only values below 10 seconds; output from 10 through 59.99 seconds is identical for both choices. The fixed appearance examples illustrate the styles; actual minute padding still follows Match clock Output format (`00:` for MM:SS, `0:` for M:SS). Whole-second modes retain prefix space and the right-aligned seconds column; visible/invisible fractional styles retain columns with the selected one/two-digit minute width. Clean fractional text uses natural width and the saved left/center/right anchor. Live preview, floating preview, Layout editor and OBS share this rendering. Colon-plus-fraction output forms are not OCR input formats.
+
+Preferences save immediately outside Layout profiles. Disabling automatic output, Take manual control, Disconnect or explicit reconnect restores the saved manual output format and its existing rounding with the exact paused duration. For 30.65 in countdown, manual MM:SS shows `00:31` and MM:SS.t shows `00:30.7`; no observed precision is lost internally. Restart retains preferences but starts disconnected/manual with Ready clocks. Reconnect never starts clocks or automatically follows. Existing configurations need no manual migration. The removed minute-leading-zero preference from the earlier unpublished candidate is ignored; the saved Match Output format controls minutes and seconds padding defaults to Show. See [isolated rehearsal](RELEASE_NOTES-v0.1.4.md#packages-and-isolated-rehearsal).
 
 ScoreSight cards read Home score / Away score, Home fouls / Away fouls, Period / Shot clock, then full-width Match clock. Narrow screens stack them in that same order. All existing controls and mappings remain available.
 
@@ -106,12 +108,37 @@ Older layouts without background-transform metadata keep their previous stretche
 ## OBS setup
 
 1. Start Field Scoreboard and create a Scoreboard scene in OBS.
-2. Add a Browser Source with Local file off, URL `http://127.0.0.1:8790/overlay`, width 1920 and height 1080. On another computer, use the LAN URL described below.
+2. Add a Browser Source with Local file off, the primary local URL copied from Output & integrations (`http://localhost:8790/overlay` at the default port), width 1920 and height 1080. On another computer, use the LAN URL described below.
 3. Save your layout in Field Scoreboard. PNG alpha and uncovered canvas areas remain transparent; the editor checkerboard, borders and handles are never output. JPG has no alpha, though areas outside its placed rectangle remain transparent.
 4. Add the Scoreboard scene as a Scene Source in your camera scene, then scale/position that nested scene. Keep the browser viewport at 1920×1080 even if the production canvas differs.
 5. Leave Shutdown source when not visible and Refresh browser when scene becomes active off. The server owns clock timing independently of scene visibility. If disconnected, the overlay retries and hides stale graphics after about six seconds without updates.
 
+For OBS on this computer, **Copy local** uses `http://localhost:PORT/overlay`; **Copy alternative** uses `http://127.0.0.1:PORT/overlay`. Both refer to this computer and require neither internet nor an active network connection. Keep Field Scoreboard running. Both Copy buttons use the active application port, not a pending saved port that still requires restart. LAN URLs remain separate and require LAN access for another computer.
+
+The adjacent **Output & network** card separately lists control interface URLs: **Primary — localhost** (`http://localhost:PORT`) and **Alternative — 127.0.0.1** (`http://127.0.0.1:PORT`). Each has its own Copy button and uses the active server port, including while a different port is saved pending restart. These open the control interface; the three OBS Browser Source URLs in the left card retain `/overlay`.
+
+The two desktop panels have equal widths, aligned edges and consistent large URL/Copy rows. On narrow screens they stack. The **Bitfocus Companion HTTP Builder** remains full width below them, followed by the **Optional ScoreSight connection** card directly before the footer.
+
+An operator reported that localhost worked but 127.0.0.1 did not during offline Windows 10 production. The cause remains unconfirmed; both addresses worked in local verification. This UI correction does not change listener binding or diagnose that incident.
+
 OBS describes Browser Source properties in its [official guide](https://obsproject.com/kb/browser-source).
+
+### Offline ScoreSight recognition reference
+
+At the bottom of Output & API, **Optional ScoreSight connection → Recommended ScoreSight recognition filters** provides a read-only **Match clock — Universal regex** field and **Copy regex** button:
+
+```regex
+^(?:\d{1,3}:[0-5]\d|[0-5]?\d(?:\.\d{1,2})?)$
+```
+
+**ScoreSight users must update the Time recognition regex to accept hundredths.** The reference supports examples including `08:00`, `8:00`, `59`, `59.9`, `59.99`, `09.10` and `9.10`.
+
+1. Select the Time detection box in ScoreSight.
+2. Open Box settings.
+3. Replace the regex field below Format with the copied pattern.
+4. Verify that readings are accepted.
+
+This reference and Copy button work offline regardless of ScoreSight connection status. Copying does not modify ScoreSight settings. Actual connection, mapping and Follow OCR controls remain at the bottom of Live control; the application's parser and ownership rules are unchanged.
 
 ### Linux: Browser Source missing
 
@@ -123,7 +150,7 @@ flatpak run com.obsproject.Studio
 
 A desktop shortcut may open a different installed OBS package. Check the launched installation before changing packages or plugins; see [official Linux installation guidance](https://obsproject.com/kb/linux-installation). Recreate the Browser Source in the intended OBS instance and check the URL in a normal browser if the source is blank.
 
-**User-reported manual smoke test (2026-11-06):** the Linux application and overlay work with OBS Flatpak. This report does not establish tests of touchscreen hardware, Windows tray, LAN, Companion or a live event.
+**User-reported manual smoke test (2026-11-06):** the Linux application and overlay work with OBS Flatpak. This report does not establish tests of touchscreen hardware, Windows tray, LAN, Bitfocus Companion or a live event.
 
 ## LAN and authentication
 
@@ -133,9 +160,9 @@ Use the copied address reachable from the other device, such as `http://192.168.
 
 The **OBS on another computer (LAN)** URL works once the running listener has LAN enabled. The overlay and sanitized read-only state/events require no token for clients on permitted private IPv4 networks (including CGNAT/private VPN ranges). Remote control and full state require `Authorization: Bearer YOUR_PER_INSTALLATION_TOKEN`. A remote control browser prompts for the token and keeps it in that tab's session storage.
 
-On the host, use **Copy API token** or **Regenerate token** under OBS Browser Source. Regeneration invalidates the old token immediately without restart; update remote browser sessions and every Companion action. Token retrieval, rotation, network discovery and the full-state event stream are host-only. Tokens are never part of an OBS URL.
+On the host, use **Copy API token** or **Regenerate token** under OBS Browser Source. Regeneration invalidates the old token immediately without restart; update remote browser sessions and every Bitfocus Companion action. Token retrieval, rotation, network discovery and the full-state event stream are host-only. Tokens are never part of an OBS URL.
 
-The listener uses **unencrypted HTTP**. Treat the LAN as trusted: static interface files and hash-addressed graphics are not private content, and authorized private clients can view the overlay. Do not port-forward this service to the internet. Store backups securely because configuration contains the API token. See [Companion setup](COMPANION_SETUP.md) for request construction and [architecture](ARCHITECTURE.md#http-and-authentication-boundaries) for exact route boundaries.
+The listener uses **unencrypted HTTP**. Treat the LAN as trusted: static interface files and hash-addressed graphics are not private content, and authorized private clients can view the overlay. Do not port-forward this service to the internet. Store backups securely because configuration contains the API token. See [Bitfocus Companion setup](COMPANION_SETUP.md) for request construction and [architecture](ARCHITECTURE.md#http-and-authentication-boundaries) for exact route boundaries.
 
 ## Configuration and backups
 
@@ -152,10 +179,10 @@ Next to the active configuration are `profiles/` (layout JSON), `backgrounds/` (
 
 There is **no automatic backup/export feature**. Stop the application, then copy `config.json`, `profiles/` and `backgrounds/` together to a private backup location. To restore or move a portable setup, stop the destination instance and restore these into its active data directory. Keep the same launch mode after an upgrade so the intended configuration is used. Avoid deleting artwork still referenced by any preset. Runtime clock progress is not saved or restored.
 
-**Upgrading to v0.1.3:** stop the old instance and make the backup above. Extract the new application into a separate writable folder. If using a portable launcher, copy the existing `config.json`, `profiles/` and `backgrounds/` together into that folder before starting it. If launching the executable directly, the new version uses the same user configuration directory; retain any existing `--config` argument instead if you use a custom path. Packages contain no user configuration or personal images. Existing settings and profiles remain compatible. Do not switch between portable and direct launch unless you intentionally move the data. On restart, clocks are Ready and OCR is disconnected/manual; reconnect and choose Follow OCR explicitly.
+**Upgrading to v0.1.4:** stop the old instance and make the backup above. Extract the new application into a separate writable folder. If using a portable launcher, copy the existing `config.json`, `profiles/` and `backgrounds/` together into that folder before starting it. If launching the executable directly, the new version uses the same user configuration directory; retain any existing `--config` argument instead if you use a custom path. Packages contain no user configuration or personal images. Existing settings and profiles remain compatible. Do not switch between portable and direct launch unless you intentionally move the data. On restart, clocks are Ready and OCR is disconnected/manual; reconnect and choose Follow OCR explicitly.
 
 ## Known limits and feedback
 
-Field Scoreboard v0.1.3 supports Windows/Linux x64. On 2026-11-07 the owner accepted the interface and reported the Linux test PASSED; that report does not establish additional physical touchscreen, venue OCR or OBS testing. Automatic competition rules are not implemented. Linux has no native tray, and OBS Browser Source availability depends on its installation. The release includes independent ScoreSight match/shot clock, home/away score/foul and numeric period mappings; NDI, direct OBS integration and dedicated live Companion feedback are absent. Timing displays can lag with browser/network load; rehearse before a broadcast.
+Field Scoreboard v0.1.4 supports Windows/Linux x64. On 2026-11-07 the owner accepted the interface and reported the Linux test PASSED; that report does not establish additional physical touchscreen, venue OCR or OBS testing. Automatic competition rules are not implemented. Linux has no native tray, and OBS Browser Source availability depends on its installation. The release includes independent ScoreSight match/shot clock, home/away score/foul and numeric period mappings; NDI, direct OBS integration and dedicated live Bitfocus Companion feedback are absent. Timing displays can lag with browser/network load; rehearse before a broadcast.
 
-Report reproducible problems through [GitHub issues](https://github.com/ninoleto/FieldScoreboard/issues), including version, platform, launch mode and steps. Remove tokens, personal artwork and private configuration before attaching diagnostics. [Verification](VERIFICATION-v0.1.3.md) distinguishes automation from outstanding manual tests.
+Report reproducible problems through [GitHub issues](https://github.com/ninoleto/FieldScoreboard/issues), including version, platform, launch mode and steps. Remove tokens, personal artwork and private configuration before attaching diagnostics. [Verification](VERIFICATION-v0.1.4-release.md) distinguishes automation from outstanding manual tests.

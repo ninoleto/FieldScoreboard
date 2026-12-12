@@ -20,10 +20,11 @@ window.FieldOCRControls={create({api,begin,finish,apply,message}){
  }
  $('ocrConnect').addEventListener('click',()=>command('connect',{address:$('ocrAddress').value.trim()}));
  $('ocrDisconnect').addEventListener('click',()=>command('disconnect',{}));
- const saveTimeFormat=()=>command('time-format',{enabled:$('ocr-main-auto-format').checked,final_minute_format:$('ocr-main-final-format').value,final_minute_style:$('ocr-main-final-style').value});
+ const saveTimeFormat=()=>command('time-format',{enabled:$('ocr-main-auto-format').checked,final_minute_format:$('ocr-main-final-format').value,final_minute_style:$('ocr-main-final-style').value,second_leading_zero:$('ocr-main-second-zero').value});
  $('ocr-main-auto-format').addEventListener('change',saveTimeFormat);
  $('ocr-main-final-format').addEventListener('change',saveTimeFormat);
  $('ocr-main-final-style').addEventListener('change',saveTimeFormat);
+ $('ocr-main-second-zero').addEventListener('change',saveTimeFormat);
  for(const target of targets){
   el(target,'field').addEventListener('change',()=>command('field',{target,field:el(target,'field').value}));
   el(target,'follow').addEventListener('click',()=>command('follow',{target}));
@@ -36,14 +37,18 @@ window.FieldOCRControls={create({api,begin,finish,apply,message}){
   if(!addressDirty&&document.activeElement!==$('ocrAddress'))$('ocrAddress').value=o.address;
   const pending=!!connectionAction,monitoring=!!o.monitoring;
   const timeFormat=o.main_time_format||{enabled:false,final_minute_format:'SS'},formatBusy=busy.has('time-format');
-  if(!formatBusy){$('ocr-main-auto-format').checked=!!timeFormat.enabled;$('ocr-main-final-format').value=timeFormat.final_minute_format||'SS';$('ocr-main-final-style').value=timeFormat.final_minute_style||'clean'}
-  const example=$('ocr-main-final-format').value==='SS.t'?'30.6':'30';
+  if(!formatBusy){$('ocr-main-auto-format').checked=!!timeFormat.enabled;$('ocr-main-final-format').value=timeFormat.final_minute_format||'SS';$('ocr-main-final-style').value=timeFormat.final_minute_style||'clean';$('ocr-main-second-zero').value=timeFormat.second_leading_zero||'show'}
+  const fraction={'SS':'','SS.t':'.8','SS.tt':'.85'}[$('ocr-main-final-format').value];
+  const example='29'+fraction;
   const appearanceLabels={visible:'Show zeros — 00:'+example,invisible:'Hide zeros — :'+example,clean:'Seconds only — '+example};
   for(const option of $('ocr-main-final-style').options){if(option.textContent!==appearanceLabels[option.value])option.textContent=appearanceLabels[option.value]}
+  const leadingZeroLabels={show:'Show leading zero — 09'+fraction,hide:'Hide leading zero — 9'+fraction};
+  for(const option of $('ocr-main-second-zero').options){if(option.textContent!==leadingZeroLabels[option.value])option.textContent=leadingZeroLabels[option.value]}
   $('ocr-main-format-off').hidden=$('ocr-main-auto-format').checked;
   $('ocr-main-auto-format').disabled=pending||formatBusy;
   $('ocr-main-final-format').disabled=pending||formatBusy||!$('ocr-main-auto-format').checked;
   $('ocr-main-final-style').disabled=pending||formatBusy||!$('ocr-main-auto-format').checked;
+  $('ocr-main-second-zero').disabled=pending||formatBusy||!$('ocr-main-auto-format').checked;
   const connectionState=connectionAction==='connect'?'connecting':o.connection||'disconnected';
   const connect=$('ocrConnect'),disconnect=$('ocrDisconnect');
   connect.disabled=pending||['connecting','connected'].includes(o.connection);

@@ -196,7 +196,8 @@ with sync_playwright() as p:
     page.wait_for_function("window.__mock.layout.foul_style_home==='number'")
     navigate(page,'setup')
     page.screenshot(path=str(root/'.test/setup-desktop.png'),full_page=True)
-    assert page.locator('#overlayUrl').inner_text()=='http://127.0.0.1:8790/overlay'
+    assert page.locator('#overlayUrl').inner_text()=='http://localhost:8790/overlay'
+    assert page.locator('#overlayAlternativeUrl').inner_text()=='http://127.0.0.1:8790/overlay'
     assert page.locator('#lanURL').inner_text()=='http://192.168.1.42:8790'
     page.locator('#networkLan').check()
     assert page.locator('#saveNetwork').is_enabled()
@@ -209,6 +210,8 @@ with sync_playwright() as p:
     page.wait_for_function("document.getElementById('networkOverlayUrl').textContent==='http://192.168.1.42:8790/overlay'")
     assert page.locator('#copyNetworkOverlay').is_enabled()
     assert page.locator('#networkOverlayUrl').inner_text()=='http://192.168.1.42:8790/overlay'
+    assert page.locator('#overlayUrl').inner_text()=='http://localhost:8790/overlay'
+    assert page.locator('#overlayAlternativeUrl').inner_text()=='http://127.0.0.1:8790/overlay'
     choose(page,'builderAction','score:home:+1')
     assert page.locator('#builderBody').inner_text()=='{"field":"home_score","delta":1}'
     assert page.locator('#builderURL').inner_text()=='http://192.168.1.42:8790/api/adjust'

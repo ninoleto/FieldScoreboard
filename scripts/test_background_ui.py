@@ -66,7 +66,7 @@ def select_sizing(page,mode):
 
 def capture_custom_status(page,label):
     import base64
-    output=root/'.test/release-v0.1.3';output.mkdir(exist_ok=True)
+    output=root/'.test/release-v0.1.4-seconds';output.mkdir(exist_ok=True)
     sizing_state(page,'custom')
     page.locator('#backgroundSizingStatus').scroll_into_view_if_needed()
     # Use a viewport capture so real browser zoom does not produce blank images.
@@ -300,7 +300,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
                 page.keyboard.press('Tab')
             page.once('dialog',lambda d:d.accept());page.locator('#discardLayout').click();sizing_state(page,'custom')
             # Includes the optional OCR final-minute precision and style choices.
-            assert page.locator('select').count()==20
+            assert page.locator('select').count()==21
             assert page.evaluate('()=>{const ids=[...document.querySelectorAll("[id]")].map(e=>e.id);return new Set(ids).size===ids.length}')
             left=page.locator('.editor-card').bounding_box();right=page.locator('.inspector').bounding_box();profiles=page.locator('.layout-profiles').bounding_box()
             if width>=1440:

@@ -130,6 +130,8 @@ with tempfile.TemporaryDirectory() as folder:
                 verify_recognition_formats(request,wait_for,fixture)
                 from ocr_style_checks import verify_styles
                 style_cases=verify_styles(request,wait_for,fixture)
+                from ocr_hundredths_checks import verify_hundredths
+                hundredths_cases=verify_hundredths(request,wait_for,fixture)
                 from ocr_mapping_checks import verify_mappings
                 verify_mappings(request,wait_for,fixture,entered)
                 from ocr_seven_checks import verify_seven
@@ -147,6 +149,8 @@ with tempfile.TemporaryDirectory() as folder:
                 verify_time_format_ui(base,request,wait_for,fixture,root)
                 from ocr_style_checks import verify_style_ui
                 verify_style_ui(base,request,wait_for,fixture,root,style_cases)
+                from ocr_hundredths_checks import verify_hundredths_ui
+                verify_hundredths_ui(base,request,wait_for,fixture,root,hundredths_cases)
             saved=request('/api/state')['ocr']['targets']
             game=request('/api/state')
             proc.terminate();proc.wait(timeout=5);proc=start()

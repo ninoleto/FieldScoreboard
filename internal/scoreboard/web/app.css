@@ -427,3 +427,29 @@ button.touch-select-trigger{display:flex;width:100%;justify-content:space-betwee
 .floating-toolbar [aria-pressed="true"]{background:#176553;border-color:#aaffec}
 #floatingResize{cursor:nwse-resize;touch-action:none;font-size:22px!important}
 .floating-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Output panels share geometry while their content keeps its natural order. */
+#tab-setup .setup-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#tab-setup .setup-grid>.card{min-width:0;padding:20px}
+#tab-setup .setup-grid .card-heading{align-items:center;margin-bottom:16px;gap:12px}
+#tab-setup .setup-grid .card-heading h3{margin:0;line-height:1.4}
+#tab-setup .setup-grid .copy-url{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px;align-items:stretch;margin-bottom:0}
+#tab-setup .setup-grid .copy-url code{display:flex;align-items:center;min-height:64px;padding:12px;font-size:14px;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+#tab-setup .setup-grid .copy-url button{width:100%;min-width:0;min-height:64px;padding:12px;font-size:16px;white-space:normal}
+#tab-setup .obs-url-group,#tab-setup .network-field{margin:14px 0}
+#tab-setup .obs-url-group>label,#tab-setup .network-field>label,.network-field-heading,.control-url-group>label{display:block;font-size:14px;font-weight:650;line-height:1.45;color:#c4d8e9}
+.control-url-group{margin-top:12px}
+.obs-instructions{margin:14px 0;padding:12px 16px 12px 36px;background:#102035;border-radius:8px;color:#cad8e6;font-size:14px;line-height:1.5}
+.obs-instructions li,.recognition-instructions li{margin:5px 0}
+.obs-instructions li::marker{color:#6cdeb9;font-weight:700}
+#tab-setup .obs-token-tools{margin-top:16px;padding-top:16px}
+.scoresight-filters{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.scoresight-filters h4{margin:0 0 14px;font-size:16px}
+.scoresight-filters>label{display:block;margin-bottom:8px;font-size:14px;font-weight:650;color:#c4d8e9}
+.regex-copy{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px;align-items:stretch}
+.regex-copy textarea{width:100%;min-width:0;min-height:64px;margin:0;padding:12px;border:1px solid #435973;border-radius:8px;background:#0a192a;color:#abddf5;font:14px/1.5 Consolas,"DejaVu Sans Mono",monospace;resize:vertical}
+.regex-copy textarea:focus-visible{outline:2px solid #6da9ec;outline-offset:2px}
+.regex-copy button{min-height:64px;font-size:16px}
+.recognition-instructions{margin:12px 0 0;padding-left:24px;color:var(--muted);font-size:14px;line-height:1.5}
+@media(max-width:1100px){#tab-setup .setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){#tab-setup .setup-grid>.card{padding:16px}#tab-setup .setup-grid .copy-url,.regex-copy{grid-template-columns:minmax(0,1fr)}}

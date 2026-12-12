@@ -16,10 +16,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error('port must be between 1 and 65535')
-    sequence = [('01:01', 'Success'), ('01:00', 'Success'), ('59.9', 'Success'),
-                ('55.4', 'Success'), ('55.3', 'SameNoChange'), ('bad', 'Success'),
-                ('0.0', 'FailedFilter'), ('9.7', 'Success'), ('0.1', 'Success'),
-                ('0.0', 'Success'), ('20:00', 'Success')]
+    sequence = [(text, 'Success') for text in (
+        '8:00', '08:00', '01:01', '1:00', '59.99', '59.98', '59.9',
+        '30.65', '10.01', '10.00', '9.99', '9.85', '9.8', '9', '09.05', '9.04', '00.01', '00.00', '0', '10', '1:00', '8:00')]
+    sequence += [('59.999', 'Success'), ('0.00', 'FailedFilter')]
     started = time.monotonic()
 
     class Source(BaseHTTPRequestHandler):
@@ -40,7 +40,7 @@ def main():
 
     with ThreadingHTTPServer(('127.0.0.1', args.port), Source) as server:
         print(f'SIMULATED ScoreSight: http://127.0.0.1:{args.port}', flush=True)
-        print('Four seconds per reading; includes invalid/rejected readings and a 20:00 reset. Ctrl+C stops.', flush=True)
+        print('Four seconds per reading; includes hundredths, an 8:00 quarter reset and invalid/rejected readings. Ctrl+C stops.', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

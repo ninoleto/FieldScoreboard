@@ -16,13 +16,15 @@ import (
 )
 
 type ClockState struct {
-	Display          string  `json:"display"`
-	State            string  `json:"state"`
-	Direction        string  `json:"direction"`
-	DurationSeconds  int     `json:"duration_seconds"`
-	RemainingSeconds float64 `json:"remaining_seconds"`
-	DisplayStyle     string  `json:"display_style,omitempty"`
-	DisplayTenths    bool    `json:"display_tenths,omitempty"`
+	Display               string  `json:"display"`
+	State                 string  `json:"state"`
+	Direction             string  `json:"direction"`
+	DurationSeconds       int     `json:"duration_seconds"`
+	RemainingSeconds      float64 `json:"remaining_seconds"`
+	DisplayStyle          string  `json:"display_style,omitempty"`
+	DisplayTenths         bool    `json:"display_tenths,omitempty"`
+	DisplayFractionDigits int     `json:"display_fraction_digits,omitempty"`
+	DisplayMinuteDigits   int     `json:"display_minute_digits,omitempty"`
 }
 type Snapshot struct {
 	Version         string      `json:"version"`
@@ -113,7 +115,10 @@ func (a *App) State() Snapshot {
 	if format := a.ocrTimeFormatLocked(); a.ocrFollowingLocked("main") && format.Enabled {
 		// Only effective rendering hints cross the sanitized overlay boundary.
 		main.DisplayStyle = format.FinalMinuteStyle
-		main.DisplayTenths = format.FinalMinuteFormat == "SS.t"
+		main.DisplayFractionDigits = format.fractionDigits()
+		main.DisplayMinuteDigits = a.ocrMinuteDigitsLocked()
+		// Keep the legacy fractional-column hint for existing API consumers.
+		main.DisplayTenths = main.DisplayFractionDigits > 0
 	}
 	if a.ocrFollowingLocked("main") {
 		main.State = "ocr"

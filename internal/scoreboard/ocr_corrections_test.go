@@ -56,7 +56,11 @@ func TestOCRRecognitionIndependentOfOutput(t *testing.T) {
 									want = "48.2"
 								}
 								if style == "visible" {
-									want = "00:" + want
+									prefix := "00:"
+									if f.format == "M:SS" {
+										prefix = "0:"
+									}
+									want = prefix + want
 								}
 								if style == "invisible" {
 									want = ":" + want
@@ -76,7 +80,7 @@ func TestOCRRecognitionIndependentOfOutput(t *testing.T) {
 							if srv.overlayState().Main != s.Main {
 								t.Fatal("overlay differs")
 							}
-							for _, bad := range []string{"48.22", "00:48.2", ":48.2", "60.0", " 48.2", "time 48.2"} {
+							for _, bad := range []string{"48.222", "00:48.2", ":48.2", "60.0", " 48.2", "time 48.2"} {
 								injectOCR(a, bad, "Success", time.Now())
 								if a.State().Main != s.Main || a.State().OCR.Reading != "malformed" {
 									t.Fatal("invalid reading did not hold", bad)

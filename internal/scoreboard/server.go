@@ -269,6 +269,9 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			Enabled           *bool  `json:"enabled"`
 			FinalMinuteFormat string `json:"final_minute_format"`
 			FinalMinuteStyle  string `json:"final_minute_style"`
+			SecondLeadingZero string `json:"second_leading_zero"`
+			// Accepted only for compatibility with the earlier unpublished candidate.
+			MinuteLeadingZero string `json:"minute_leading_zero"`
 		}
 		if err := decode(r, &v); err != nil {
 			apiErr(w, 400, err.Error())
@@ -278,7 +281,7 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			apiErr(w, 400, "enabled must be a boolean")
 			return
 		}
-		s.done(w, s.App.SetOCRTimeFormat(OCRTimeFormatSettings{Enabled: *v.Enabled, FinalMinuteFormat: v.FinalMinuteFormat, FinalMinuteStyle: v.FinalMinuteStyle}))
+		s.done(w, s.App.SetOCRTimeFormat(OCRTimeFormatSettings{Enabled: *v.Enabled, FinalMinuteFormat: v.FinalMinuteFormat, FinalMinuteStyle: v.FinalMinuteStyle, SecondLeadingZero: v.SecondLeadingZero}))
 	case p == "ocr/connect" && r.Method == "POST":
 		var v struct {
 			Address string `json:"address"`

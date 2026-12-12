@@ -2,13 +2,13 @@
 
 **A sports scoreboard and graphics editor for OBS Studio, for Windows and Linux.** Control scores, fouls, periods and two independent clocks from a large, touch-friendly web panel. Use manual controls or optionally follow recognised values from ScoreSight. Arrange artwork and scoreboard fields in one transparent 1920×1080 Browser Source.
 
-**Field Scoreboard v0.1.3 — stable release for Windows and Linux.** Free and open source under the [MIT licence](LICENSE). Windows x64 and Linux x64 packages run without a cloud account or additional application runtime. ScoreSight is needed only for optional OCR. [v0.1.3 changes](docs/RELEASE_NOTES-v0.1.3.md) · [Verification and limitations](docs/VERIFICATION-v0.1.3.md).
+**Field Scoreboard v0.1.4 — stable release for Windows and Linux.** Automatic OCR uses the existing Match Output format for minute padding and an optional leading zero in final-minute seconds. Free and open source under the [MIT licence](LICENSE). Windows x64 and Linux x64 packages run without a cloud account or additional application runtime. ScoreSight is needed only for optional OCR. [v0.1.4 release notes](docs/RELEASE_NOTES-v0.1.4.md) · [Verification and limitations](docs/VERIFICATION-v0.1.4-release.md).
 
 ## Download and start
 
-**[Download for Windows](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.3/FieldScoreboard-Windows-v0.1.3.zip)** · **[Download for Linux](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.3/FieldScoreboard-Linux-v0.1.3.zip)**
+**[Download for Windows](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Windows-v0.1.4.zip)** · **[Download for Linux](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Linux-v0.1.4.zip)**
 
-[Source ZIP](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.3/FieldScoreboard-Source-v0.1.3.zip) · [SHA-256 checksums](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.3/SHA256SUMS.txt) · [GitHub release](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.3)
+[Source ZIP](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Source-v0.1.4.zip) · [SHA-256 checksums](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/SHA256SUMS.txt) · [GitHub release](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.4)
 
 Extract the whole ZIP into a writable folder before running it.
 
@@ -23,13 +23,15 @@ chmod +x start-portable.sh fieldscoreboard
 
 **No sudo is needed.** The terminal stays open while the application runs; stop it with **Ctrl+C**. The launcher uses portable storage in the extracted folder. Linux has no tray. Running `./fieldscoreboard` directly uses the user configuration folder; add `--open=false` for headless use.
 
-Open the control panel at **http://127.0.0.1:8790** on the host computer. Existing settings remain compatible. Before upgrading, stop the app and back up `config.json`, `profiles/` and `backgrounds/` together. Extract the new version into a separate writable folder. For portable use, copy that data into the new folder before starting; for direct executable use, keep the same user configuration location. Keep the same launch mode so the intended settings are used. See [configuration locations and backups](docs/USER_GUIDE.md#configuration-and-backups).
+Open the control panel at **http://localhost:8790** on the host computer; **http://127.0.0.1:8790** is an alternative. Both work offline. Existing settings remain compatible. Before upgrading, stop the app and back up `config.json`, `profiles/` and `backgrounds/` together. Extract the new version into a separate writable folder. For portable use, copy that data into the new folder before starting; for direct executable use, keep the same user configuration location. Keep the same launch mode so the intended settings are used. See [configuration locations and backups](docs/USER_GUIDE.md#configuration-and-backups).
 
 ## Put it in OBS
 
-1. Create a **Scoreboard** scene and add a **Browser Source**. Turn **Local file** off. Use `http://127.0.0.1:8790/overlay`, width **1920**, height **1080**.
+1. Create a **Scoreboard** scene and add a **Browser Source**. Turn **Local file** off. Copy the primary local URL from **Output & integrations** (`http://localhost:8790/overlay` at the default port), width **1920**, height **1080**.
 2. Import your graphic in **Layout editor**, arrange the fields and choose **Save layout**. PNG alpha and uncovered areas remain transparent in OBS; the checkerboard is editor-only.
 3. Add the Scoreboard scene as a **Scene Source** over your camera scene. Scale/position the nested scene while keeping the Browser Source at 1920×1080. Leave **Shutdown source when not visible** and **Refresh browser when scene becomes active** off.
+
+The same-computer alternative is `http://127.0.0.1:8790/overlay`, with its own Copy button. Both addresses work without internet or an active network connection. Keep Field Scoreboard running. The OBS card uses the actual active port, including when a different saved port is waiting for restart.
 
 **Browser Source missing on Linux?** Check which OBS installation you launched. If the official Flatpak is installed, launch it explicitly with `flatpak run com.obsproject.Studio`. See [OBS setup and troubleshooting](docs/USER_GUIDE.md#obs-setup), [OBS Browser Source documentation](https://obsproject.com/kb/browser-source) and [official Linux installation guidance](https://obsproject.com/kb/linux-installation).
 
@@ -45,16 +47,18 @@ Open the control panel at **http://127.0.0.1:8790** on the host computer. Existi
 
 [The user guide](docs/USER_GUIDE.md) covers operation, editing, recovery and limits.
 
-## ScoreSight, LAN and Companion
+The Output & API page keeps equal-width OBS and network panels on desktop, with the full-width Bitfocus Companion HTTP Builder and Optional ScoreSight connection reference below. The network panel offers separate **Primary — localhost** and **Alternative — 127.0.0.1** control interface URLs, both using the active port and neither ending in `/overlay`. The bottom ScoreSight reference includes the copyable Match clock Universal regex and setup steps; it remains available offline without connecting to ScoreSight.
+
+## ScoreSight, LAN and Bitfocus Companion
 
 **ScoreSight OCR** is at the bottom of Live control. Connect to discover fields, then follow match time, shot time, home/away scores, home/away fouls and period independently. Missing fields remain manual. Period OCR accepts 3, 3rd or Q3 independently of display format. Rejected/missing readings hold the last value; **Take manual control** retains that value and pauses a clock. Separate **Connect** and **Disconnect** buttons use a shared status badge. Disconnect stops polling, returns all followed fields to manual with values retained, and leaves followed clocks paused. Reconnect requires explicit Follow OCR again. Restart starts manual and disconnected. **Successful HTTP readings do not prove fresh camera video.** See [OCR setup, validation and freshness limitations](docs/OCR_PLAN.md).
 
-For match time, optionally enable **Automatically change clock format in the final minute**. Choose whole seconds or tenths, then show zeros, hide zeros or show seconds only. The examples update with your choice. This changes appearance only: following OCR still works when the switch is off, using your normal Match Clock output format. Taking manual control restores that normal format.
+For match time, optionally enable **Automatically change clock format in the final minute**. Choose whole seconds, tenths or hundredths, then Final-minute appearance and Leading zero below 10 seconds. Appearance examples use 29 seconds; leading-zero examples use 9 seconds, both with the selected precision. The preferences are independent: hiding the leading zero leaves 10–59.99 seconds unchanged. Existing Match clock Output format controls minute padding. Match OCR accepts hundredths independently of these display preferences. **ScoreSight users must update the Time recognition regex to accept hundredths.** Copy the built-in pattern from Output & API → Optional ScoreSight connection and apply it in ScoreSight Box settings, below Format; see [setup instructions](docs/RELEASE_NOTES-v0.1.4.md#scoresight-setup-for-hundredths). The examples update with your choice. This changes appearance only: following OCR still works when the switch is off, using your normal Match Clock output format. Taking manual control restores that normal format.
 
-In **Output & API**, enable LAN access, save and restart. Use the selected real adapter address on other machines. Remote control needs an **Authorization: Bearer** header; copy or rotate the token locally. The read-only LAN OBS URL needs no token on permitted private clients. HTTP is unencrypted; use a trusted network. The **Companion HTTP Builder** generates requests for Generic HTTP Requests, without a dedicated Companion module or live feedback. See [LAN/authentication](docs/USER_GUIDE.md#lan-and-authentication) and [Companion setup](docs/COMPANION_SETUP.md).
+In **Output & API**, enable LAN access, save and restart. Use the selected real adapter address on other machines. Remote control needs an **Authorization: Bearer** header; copy or rotate the token locally. The read-only LAN OBS URL needs no token on permitted private clients. HTTP is unencrypted; use a trusted network. The **Bitfocus Companion HTTP Builder** generates requests for Generic HTTP Requests, without a dedicated Bitfocus Companion module or live feedback. See [LAN/authentication](docs/USER_GUIDE.md#lan-and-authentication) and [Bitfocus Companion setup](docs/COMPANION_SETUP.md).
 
 ## Verification and development
 
-Windows/Linux, clock/OCR, layout, responsive/zoom and package checks are documented in [v0.1.3 verification](docs/VERIFICATION-v0.1.3.md). The operator accepted the preceding OCR development functionality. Automated touch emulation is separate from physical touchscreen, tray, real camera, venue OBS and separate-machine LAN/Companion checks. Earlier acceptance and test records remain in the repository.
+Windows/Linux, clock/OCR, layout, responsive/zoom and package checks are documented in [v0.1.4 verification](docs/VERIFICATION-v0.1.4-release.md). The owner manually tested and accepted the final v0.1.4-output-polish candidate. Its exact tested executables are retained for this release. The upcoming live water polo production has not been verified by this acceptance or by automation. Automated touch emulation is separate from physical touchscreen, tray, real camera, venue OBS and separate-machine LAN/Bitfocus Companion checks. Earlier acceptance and test records remain in the repository.
 
 Automatic sport rules, NDI, direct OBS control and verified video freshness are **not implemented**. Contributions start with [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), [AGENTS.md](AGENTS.md) and [handoff](handoff.md). Field Scoreboard is separate from Field Timer and is not affiliated with OBS Studio, ScoreSight or Bitfocus Companion.

@@ -31,7 +31,7 @@ func TestOCRTimeFormatStrictParsing(t *testing.T) {
 			t.Fatalf("%q: got %v, %v; want %v", text, got, err, want)
 		}
 	}
-	for _, text := range []string{"", "60", "60.0", "59.99", "055.4", ".4", "55.", "55,4", "55:4", "00:55.4", "00:60", "10080:01", "-1.0", "+1.0", " 55.4", "55.4\n", "5e1", "NaN", "５５.４", "time 55.4"} {
+	for _, text := range []string{"", "60", "60.0", "59.999", "055.4", ".4", "55.", "55,4", "55:4", "00:55.4", "00:60", "10080:01", "-1.0", "+1.0", " 55.4", "55.4\n", "5e1", "NaN", "５５.４", "time 55.4"} {
 		if _, err := parseOCRObservation("main", text); err == nil {
 			t.Fatal("accepted invalid time", text)
 		}
@@ -142,7 +142,7 @@ func TestOCRTimeFormatTransitionsAndHold(t *testing.T) {
 
 func TestOCRTimeFormatPersistenceAndIsolation(t *testing.T) {
 	a := appForTest(t)
-	if a.State().OCR.MainTimeFormat != (OCRTimeFormatSettings{Enabled: false, FinalMinuteFormat: "SS", FinalMinuteStyle: "clean"}) {
+	if a.State().OCR.MainTimeFormat != (OCRTimeFormatSettings{Enabled: false, FinalMinuteFormat: "SS", FinalMinuteStyle: "clean", SecondLeadingZero: "show"}) {
 		t.Fatal("legacy default")
 	}
 	_ = a.ConnectOCR(defaultScoreSight)
@@ -217,7 +217,7 @@ func TestOCRTimeFormatPersistenceAndIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := restarted.State()
-	if s.OCR.MainTimeFormat != (OCRTimeFormatSettings{Enabled: true, FinalMinuteFormat: "SS.t", FinalMinuteStyle: "clean"}) || s.OCR.Connection != "disconnected" || s.OCR.Following || s.Main.State != "ready" || s.Main.Display != "20:00" {
+	if s.OCR.MainTimeFormat != (OCRTimeFormatSettings{Enabled: true, FinalMinuteFormat: "SS.t", FinalMinuteStyle: "clean", SecondLeadingZero: "show"}) || s.OCR.Connection != "disconnected" || s.OCR.Following || s.Main.State != "ready" || s.Main.Display != "20:00" {
 		t.Fatal("restart", s.Main, s.OCR)
 	}
 	for _, target := range s.OCR.Targets {
@@ -238,7 +238,7 @@ func TestOCRTimeFormatPersistenceAndIsolation(t *testing.T) {
 	// A failed write must not change runtime policy or configuration.
 	before := a.Config()
 	a.path = t.TempDir()
-	if err := a.SetOCRTimeFormat(OCRTimeFormatSettings{Enabled: false, FinalMinuteFormat: "SS", FinalMinuteStyle: "clean"}); err == nil {
+	if err := a.SetOCRTimeFormat(OCRTimeFormatSettings{Enabled: false, FinalMinuteFormat: "SS", FinalMinuteStyle: "clean", SecondLeadingZero: "show"}); err == nil {
 		t.Fatal("expected save failure")
 	}
 	if !reflect.DeepEqual(before, a.Config()) {

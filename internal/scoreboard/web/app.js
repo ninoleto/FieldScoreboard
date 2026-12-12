@@ -54,7 +54,7 @@
   updateNetworkDisplay();
   $('saveNetwork').disabled=!networkDirty;
   $('unsavedBadge').classList.toggle('hidden',!dirty);
-  const port=(s.active_listen||s.listen).split(':').pop();$('overlayUrl').textContent=`http://127.0.0.1:${port}/overlay`;
+  const port=(s.active_listen||s.listen).split(':').pop();$('overlayUrl').textContent=`http://localhost:${port}/overlay`;$('overlayAlternativeUrl').textContent=`http://127.0.0.1:${port}/overlay`;
   updateBuilder();
   backgroundEditor?.sync();elementEditor?.sync();
   ocrControls.sync(s);syncDisplay();
@@ -308,6 +308,7 @@
  function overlayUrl(){return $('overlayUrl').textContent}
  $('openOverlay').addEventListener('click',()=>window.open(overlayUrl(),'field_scoreboard_overlay','noopener'));
  $('copyOverlay').addEventListener('click',()=>copyText(overlayUrl(),'Local OBS overlay URL'));
+ $('copyOverlayAlternative').addEventListener('click',()=>copyText($('overlayAlternativeUrl').textContent,'Alternative local OBS overlay URL'));
  $('copyNetworkOverlay').addEventListener('click',()=>{
   if($('copyNetworkOverlay').disabled)return;
   copyText($('networkOverlayUrl').textContent,'Network OBS overlay URL');
@@ -322,14 +323,14 @@
   }catch(err){message(err.message)}
  });
  $('rotateApiToken').addEventListener('click',async()=>{
-  if(!confirm('Regenerate the API token? All existing Companion requests and remote control sessions using the old token will stop working immediately. Continue?'))return;
+  if(!confirm('Regenerate the API token? All existing Bitfocus Companion requests and remote control sessions using the old token will stop working immediately. Continue?'))return;
   try{
    const response=await api('/api/token/rotate','POST');
    builderToken=response.token;
    token=response.token;
    sessionStorage.setItem('field_scoreboard_api_token',token);
    updateBuilder();
-   message('API token regenerated. Update the Authorization header in every existing Companion button.',true);
+   message('API token regenerated. Update the Authorization header in every existing Bitfocus Companion button.',true);
   }catch(err){message(err.message)}
  });
  // The server listens on a wildcard address when LAN is enabled, but remote
@@ -338,12 +339,12 @@
  const lanHost=()=>selectedIP || '';
  function updateNetworkDisplay(){
   const port=currentPort();
-  $('localURL').textContent=`http://127.0.0.1:${port}`;
   $('lanURL').textContent=lanHost()?`http://${lanHost()}:${port}`:'No private IPv4 detected';
   $('copyLanURL').disabled=!lanHost()||!$('networkLan').checked;
   const active=s?.active_listen||s?.listen||'127.0.0.1:8790';
   const activeLAN=active.startsWith('0.0.0.0:');
   const activePort=active.split(':').pop();
+  $('localURL').textContent=`http://localhost:${activePort}`;$('localAlternativeURL').textContent=`http://127.0.0.1:${activePort}`;
   $('networkOverlayUrl').textContent=activeLAN&&lanHost()
     ?`http://${lanHost()}:${activePort}/overlay`
     :'Enable LAN access, save and restart';
@@ -395,7 +396,8 @@
   if(worked)message(`${description} copied.`,true);
   else message('Clipboard blocked by this browser. Copy the displayed value manually.');
  }
- [['copyLanURL','lanURL'],['copyLocalURL','localURL']].forEach(([btn,id])=>$(btn).addEventListener('click',()=>copyText($(id).textContent,id==='lanURL'?'LAN URL':'Local URL')));
+ [['copyLanURL','lanURL'],['copyLocalURL','localURL'],['copyLocalAlternativeURL','localAlternativeURL']].forEach(([btn,id])=>$(btn).addEventListener('click',()=>copyText($(id).textContent,id==='lanURL'?'LAN URL':'Local control interface URL')));
+ $('copyMatchClockRegex').addEventListener('click',()=>copyText($('matchClockRegex').value,'Match clock regex'));
 
  // Generate request fields for Generic HTTP Requests. No separate module.
  const bParams=['builderClockFields','builderDeltaLabel','builderPeriodLabel','builderNameLabel'];
@@ -433,7 +435,7 @@
    path='/api/game';body={field:group==='ot'?'period_overtime':'shot_auto_hide',value:name==='on'};
   }
   else if(group==='game'&&name==='reset')path='/api/reset-game';
-  else throw Error('Unknown Companion command');
+  else throw Error('Unknown Bitfocus Companion command');
   const host=$('builderHost').value.trim().replace(/^https?:\/\//,'').replace(/\/+$/,'');
   if(!host||/[\/\s?#]/.test(host))throw Error('Enter a valid Field Scoreboard host IP and port.');
   const url=`http://${host}${path}`;
@@ -461,11 +463,11 @@
   $(id).addEventListener(id==='builderAction'?'change':'input',updateBuilder);
  }
  $('loadBuilderToken').addEventListener('click',async()=>{
-  try{const v=await api('/api/token');builderToken=v.token;updateBuilder();message('Local API token loaded into Companion Builder.',true)}catch(err){message(err.message)}
+  try{const v=await api('/api/token');builderToken=v.token;updateBuilder();message('Local API token loaded into Bitfocus Companion Builder.',true)}catch(err){message(err.message)}
  });
  function builderHeaders(){return {'Authorization':`Bearer ${builderToken}`}}
  document.querySelectorAll('[data-builder-copy]').forEach(b=>b.addEventListener('click',()=>{
-  if(!lastBuilderSpec){message('Correct the Companion command fields first.');return}
+  if(!lastBuilderSpec){message('Correct the Bitfocus Companion command fields first.');return}
   const key=b.dataset.builderCopy,sp=lastBuilderSpec;
   if(key==='headers'&&!builderToken){message('Load the API token locally first.');return}
   const value={method:sp.method,url:sp.url,body:sp.body?JSON.stringify(sp.body):'',headers:JSON.stringify(builderHeaders())}[key];
@@ -474,7 +476,7 @@
  $('copyBuilderAll').addEventListener('click',()=>{
   if(!lastBuilderSpec||!builderToken){message('Choose a valid action and load the API token first.');return}
   const sp=lastBuilderSpec;
-  copyText(`${sp.method} ${sp.url}\nHeaders (JSON): ${JSON.stringify(builderHeaders())}\nBody (JSON): ${sp.body?JSON.stringify(sp.body):'(empty)'}`,'Complete Companion request');
+  copyText(`${sp.method} ${sp.url}\nHeaders (JSON): ${JSON.stringify(builderHeaders())}\nBody (JSON): ${sp.body?JSON.stringify(sp.body):'(empty)'}`,'Complete Bitfocus Companion request');
  });
  $('testBuilderRequest').addEventListener('click',async()=>{
   if(!lastBuilderSpec){message('Correct the request before testing.');return}
