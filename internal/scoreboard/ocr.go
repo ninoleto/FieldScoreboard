@@ -70,6 +70,8 @@ type ocrTargetRuntime struct {
 	changedAt  time.Time
 }
 type ocrRuntime struct {
+	protection shotProtection
+	periodPair periodEvidence
 	Address    string
 	Fields     []string
 	Connection string
@@ -379,8 +381,14 @@ func (a *App) FollowOCRTarget(target string) error {
 	if err := a.applyOCRValueLocked(target, t.value); err != nil {
 		return err
 	}
+	if target == "period" && !t.Following {
+		a.ocr.periodPair = periodEvidence{previous: t.value.number}
+	}
 	t.Following = true
 	t.revision++
+	if target == "main" || target == "shot" {
+		a.latchShotLocked(time.Now())
+	}
 	a.wakeOCRLocked()
 	return nil
 }
@@ -398,6 +406,12 @@ func (a *App) TakeOCRManual(target string) error {
 func (a *App) takeOCRManualLocked(target string, t *ocrTargetRuntime) {
 	if t.Following {
 		t.Following = false
+		if target == "main" || target == "shot" {
+			a.ocr.protection = shotProtection{}
+		} else if target == "period" {
+			a.ocr.periodPair = periodEvidence{}
+			a.ocr.protection.period = 0
+		}
 		if target == "main" {
 			a.main.State, a.main.Anchor = "paused", time.Time{}
 		}
@@ -461,6 +475,8 @@ func (a *App) acceptOCR(ticket ocrTicket, results []scoreSightResult, fetchErr e
 		return
 	}
 	if fetchErr != nil {
+		a.ocr.protection.havePrevious = false
+		a.ocr.periodPair.previous = 0
 		a.ocr.Connection, a.ocr.warning = "error", fetchErr.Error()+" Keeping the last accepted values."
 		for k, t := range a.ocr.targets {
 			if ticket.revisions[k] == t.revision {
@@ -548,6 +564,7 @@ func (a *App) acceptOCR(ticket ocrTicket, results []scoreSightResult, fetchErr e
 			t.LastAccepted = strconv.Itoa(value.number)
 		}
 	}
+	a.observeShotProtectionLocked(ticket, now)
 }
 func fetchScoreSight(ctx context.Context, client *http.Client, address string) ([]scoreSightResult, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address+"/json", nil)

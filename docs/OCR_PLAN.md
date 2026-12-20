@@ -1,6 +1,10 @@
 # ScoreSight connection: current scope and future work
 
-## Setup in v0.1.4
+## Shot clock protection in v0.1.5
+
+The full-width Match clock card has an optional **Keep shot clock hidden after Auto-hide** switch beneath final-minute formatting. It defaults off. Both clocks must follow OCR and Auto-hide must be on. A qualifying accepted clock pair holds the shot display hidden despite later false digits or a real late reset. Clock observations continue normally. Automatic connection recovery preserves the hidden state. A confirmed period advance or match reset restores normal Auto-hide. Period OCR is optional. [Exact conditions and operator override](USER_GUIDE.md#shot-clock-ocr-protection) · [Local water polo simulation](RELEASE_NOTES-v0.1.5.md#isolated-rehearsal).
+
+## Match clock formatting since v0.1.4
 
 **Automatically change clock format in the final minute** remains optional and default-off inside ScoreSight → Match clock. **Time precision** maps Whole seconds / Tenths / Hundredths to `SS` / `SS.t` / `SS.tt`. **Final-minute appearance** retains `visible` / `invisible` / `clean` (default clean), followed by **Leading zero below 10 seconds**, which maps Show / Hide to `show` / `hide` (default Show). The shared large choice dialog updates all affected examples and preserves keyboard focus.
 

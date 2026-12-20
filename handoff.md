@@ -1,6 +1,18 @@
 # Field Scoreboard handoff
 
-## Current release — v0.1.4 (2026-12-12)
+## Stable release — v0.1.5 (2026-12-20)
+
+The owner approved the corrected candidate for [stable Latest publication](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.5). The release starts from v0.1.4 commit `ae826e6d46c0a35af0067e9b6961b7f683b7d7d7` on `feature/v0.1.5-shot-clock`. The owner authorized final documentation, committing, normal main integration and push, a new v0.1.5 tag and four verified assets. This supersedes prior local-only instructions. Preserve all earlier releases, assets, tags, history, archives, backups and evidence. Stop after publication.
+
+`dist/v0.1.5-published/` contains the release packages. Use exactly the tested executables from `dist/v0.1.5-final/`. Retain that set and the first candidate in `dist/v0.1.5/`. See the [release notes](docs/RELEASE_NOTES-v0.1.5.md) and [verification record](docs/VERIFICATION-v0.1.5-release.md). The local `.test/publication-v0.1.5/publication-receipt.json` records completion only after remote refs, source and all four unauthenticated downloads have been checked. If interrupted, inspect those records and GitHub before resuming. Never recreate an existing tag or overwrite assets.
+
+The touch editor saves three independent amber shot presets without affecting either clock. Combined control feedback follows server state and OCR ownership. Existing configuration and Bitfocus Companion HTTP durations remain compatible. Optional [shot clock OCR protection](docs/USER_GUIDE.md#shot-clock-ocr-protection) defaults off and requires both clocks following OCR and Auto-hide. A legitimate late shot reset remains hidden until a new period or confirmed Match clock reset restores ordinary hiding. Temporarily disable Auto-hide to position a hidden shot field before going live. Live production and camera freshness remain unverified.
+
+## Pending v0.1.6 — basketball preset correction
+
+Change fresh installations, configurations without saved presets and Restore defaults from **14, 25, 28** to **14, 24, 28**. Preserve every explicitly saved set, including 14, 25, 28. Never infer from matching values that the user wants a migration. Keep the active shot duration independent. Update tests for missing and explicit values, Restore defaults, Save and restart. Update the basketball notice at that time. This is pending work only. The v0.1.5 workaround is **Shot clock → Duration presets → Edit**, set the second preset to 24 and press **Save**.
+
+## Published stable release — v0.1.4 (2026-12-12)
 
 The owner manually tested and accepted the final v0.1.4-output-polish candidate and explicitly authorized committing the completed changes, normal main integration/push, a new v0.1.4 tag and stable GitHub Latest publication. This supersedes the historical local-only restrictions below. Every previous release/tag and all local packages, evidence and backups must remain intact; the old v0.1.2 cleanup authorization does not apply.
 

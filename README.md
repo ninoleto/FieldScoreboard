@@ -2,13 +2,19 @@
 
 **A sports scoreboard and graphics editor for OBS Studio, for Windows and Linux.** Control scores, fouls, periods and two independent clocks from a large, touch-friendly web panel. Use manual controls or optionally follow recognised values from ScoreSight. Arrange artwork and scoreboard fields in one transparent 1920×1080 Browser Source.
 
-**Field Scoreboard v0.1.4 — stable release for Windows and Linux.** Automatic OCR uses the existing Match Output format for minute padding and an optional leading zero in final-minute seconds. Free and open source under the [MIT licence](LICENSE). Windows x64 and Linux x64 packages run without a cloud account or additional application runtime. ScoreSight is needed only for optional OCR. [v0.1.4 release notes](docs/RELEASE_NOTES-v0.1.4.md) · [Verification and limitations](docs/VERIFICATION-v0.1.4-release.md).
+**Field Scoreboard v0.1.5 — stable release for Windows and Linux.** Free and open source under the [MIT licence](LICENSE). No cloud account or additional application runtime is required. ScoreSight is optional. [Release notes](docs/RELEASE_NOTES-v0.1.5.md) · [Verification and limitations](docs/VERIFICATION-v0.1.5-release.md)
+
+- Set three independent shot clock durations in a touch-friendly editor. The amber buttons remember your choices across restarts.
+- **Start both** and **Pause both** reflect both clocks, including changes made through HTTP or Bitfocus Companion. Existing configurations and commands remain compatible.
+- Optional OCR protection keeps false shot clock readings off Live preview, floating preview, the Layout editor and OBS near the end of a period.
+
+**Standard FIBA basketball** — the v0.1.5 defaults are 14, 25 and 28 seconds. Choose **Shot clock → Duration presets → Edit**, change the second value to **24** and press **Save**. Restore defaults returns it to 25.
 
 ## Download and start
 
-**[Download for Windows](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Windows-v0.1.4.zip)** · **[Download for Linux](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Linux-v0.1.4.zip)**
+**[Download for Windows](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.5/FieldScoreboard-Windows-v0.1.5.zip)** · **[Download for Linux](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.5/FieldScoreboard-Linux-v0.1.5.zip)**
 
-[Source ZIP](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/FieldScoreboard-Source-v0.1.4.zip) · [SHA-256 checksums](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.4/SHA256SUMS.txt) · [GitHub release](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.4)
+[Source ZIP](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.5/FieldScoreboard-Source-v0.1.5.zip) · [SHA-256 checksums](https://github.com/ninoleto/FieldScoreboard/releases/download/v0.1.5/SHA256SUMS.txt) · [GitHub release](https://github.com/ninoleto/FieldScoreboard/releases/tag/v0.1.5)
 
 Extract the whole ZIP into a writable folder before running it.
 
@@ -38,8 +44,8 @@ The same-computer alternative is `http://127.0.0.1:8790/overlay`, with its own C
 ## Operate the scoreboard
 
 - Large team-name fields, scores, fouls and periods; exact numeric entry and consistent ± controls. **Period format** selects Number, Ordinal or Quarter. **OT** overrides the label while retaining the numeric period and chosen format.
-- Independent match and shot clocks, **Start both / Pause both**, and immediate **−5s / −1s / +1s / +5s** corrections. Match **5/8/10/12/20-minute presets** fill pending setup; press **Set match clock** to apply. Shot **14s/24s/30s presets apply immediately**. Shot Reset/Set/presets resume only if the match clock is internally running, without changing it. Output formats apply immediately, independently of Set.
-- Optional **shot auto-hide** hides output when shot time is at least remaining match time or the match has expired. Timing is unaffected. **Foul indicators** applies numeric/dot styles and dot maximum immediately. Restart retains saved game/configuration but returns clocks to Ready.
+- Independent match and shot clocks, **Start both / Pause both**, and immediate **−5s / −1s / +1s / +5s** corrections. Match **5/8/10/12/20-minute presets** fill pending setup; press **Set match clock** to apply. The three shot presets apply immediately. In v0.1.5 use **Duration presets → Edit** to change the default 14, 25 and 28 seconds. Saving changes only the buttons. Shot Reset/Set/presets resume only if the match clock is internally running, without changing it. Output formats apply immediately, independently of Set.
+- Optional **shot auto-hide** hides output when shot time is at least remaining match time or the match has expired. Timing is unaffected. [Shot clock OCR protection](docs/USER_GUIDE.md#shot-clock-ocr-protection) defaults off and requires Auto-hide and OCR control of both clocks. Once hidden, even a legitimate late shot reset stays hidden until a new period or confirmed Match clock reset restores ordinary visibility. Temporarily disable Auto-hide before positioning a hidden shot clock in the Layout editor. **Foul indicators** applies numeric/dot styles and dot maximum immediately. Restart retains saved game/configuration but returns clocks to Ready.
 - Optional floating previews in Live control and Layout editor keep the saved output or unsaved layout draft visible while scrolling.
 - Touch-friendly dialogs at every screen size, large buttons, polling-safe drafts and narrow-screen **Menu** navigation.
 - Nine editable scoreboard elements: position, font, **Bold inside Font**, color, alignment and visibility. Normal mode supports selection/dragging; optional **Free transform** reveals resize handles. Background sizing uses four always-visible buttons: Fit entire image, Fill canvas, Original size and Stretch to canvas. The selected mode is highlighted; manual changes show Custom sizing. Aspect lock and precise controls remain below. Use **Edit background — move & resize** to manipulate the image. The top actions are **Restore Defaults / Discard / Save Layout**; Restore Defaults keeps its element-position/size reset scope. A separate full-width **Layout profiles** card sits below the aligned editor columns; presets preserve live game values.
@@ -59,6 +65,6 @@ In **Output & API**, enable LAN access, save and restart. Use the selected real 
 
 ## Verification and development
 
-Windows/Linux, clock/OCR, layout, responsive/zoom and package checks are documented in [v0.1.4 verification](docs/VERIFICATION-v0.1.4-release.md). The owner manually tested and accepted the final v0.1.4-output-polish candidate. Its exact tested executables are retained for this release. The upcoming live water polo production has not been verified by this acceptance or by automation. Automated touch emulation is separate from physical touchscreen, tray, real camera, venue OBS and separate-machine LAN/Bitfocus Companion checks. Earlier acceptance and test records remain in the repository.
+[v0.1.5 verification](docs/VERIFICATION-v0.1.5-release.md) covers the stable release. [v0.1.4 verification](docs/VERIFICATION-v0.1.4-release.md) records the previous stable release and owner acceptance. A live water polo production still requires a venue rehearsal. Automated touch emulation is separate from physical touchscreen, tray, real camera, venue OBS and separate-machine LAN/Bitfocus Companion checks. Earlier acceptance and test records remain in the repository.
 
 Automatic sport rules, NDI, direct OBS control and verified video freshness are **not implemented**. Contributions start with [CONTRIBUTING.md](CONTRIBUTING.md), [architecture](docs/ARCHITECTURE.md), [AGENTS.md](AGENTS.md) and [handoff](handoff.md). Field Scoreboard is separate from Field Timer and is not affiliated with OBS Studio, ScoreSight or Bitfocus Companion.

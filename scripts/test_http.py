@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as temp:
             for _ in range(45):
                 if proc.poll() is not None:raise RuntimeError('server exited before responding')
                 try:
-                    assert req('/api/health')['version']=='0.1.4'
+                    assert req('/api/health')['version']=='0.1.5'
                     break
                 except (OSError,AssertionError):time.sleep(.1)
             else:raise RuntimeError('server startup timeout')
@@ -46,6 +46,10 @@ with tempfile.TemporaryDirectory() as temp:
             assert data['period']==1 and data['main']['display']=='20:00' and data['shot']['display']=='24'
             assert data['home_name']=='HOME' and data['away_name']=='AWAY'
             assert all(data[field]==0 for field in ('home_score','away_score','home_fouls','away_fouls'))
+            assert data['shot_presets']==[14,25,28] and not data['shot_ocr_protection'] and not data['shot_ocr_latched']
+            edited=req('/api/shot-presets','POST',{'seconds':[1,20,3600]})
+            assert edited['shot_presets']==[1,20,3600] and edited['shot']==data['shot'] and edited['main']==data['main']
+            assert req('/api/game','POST',{'field':'shot_ocr_protection','value':True})['shot_ocr_protection']
             assert not data['period_overtime'] and data['period_format']=='number' and not data['layout']['background']
             assert data['main']['state']==data['shot']['state']=='ready' and data['ocr']['connection']=='disconnected'
             assert all(not target['following'] for target in data['ocr']['targets'].values())
@@ -139,6 +143,7 @@ with tempfile.TemporaryDirectory() as temp:
                 except OSError:time.sleep(.1)
             else:raise RuntimeError('restart timeout')
             assert restored['main']['state']=='ready' and restored['shot']['state']=='ready'
+            assert restored['shot_presets']==[1,20,3600] and restored['shot_ocr_protection'] and not restored['shot_ocr_latched']
             assert restored['home_score']==2 and restored['period']==3 and restored['shot_auto_hide']
             assert restored['layout']['elements']['home_score']['x']==634
             assert restored['layout']['background_transform']==transform

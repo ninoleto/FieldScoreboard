@@ -5,7 +5,7 @@
 <div class="app-shell">
 <header class="site-header">
  <div class="brand"><span class="brand-logo">FS</span><div><h1>Field Scoreboard</h1><p>Live sports scoring · Custom graphics · OBS ready</p></div></div>
- <div class="header-actions"><span class="connection" id="connected"><span class="connection-dot"></span><span id="connectionLabel">Connecting</span></span><span class="version">v0.1.4</span><button id="openOverlay" class="subtle-button">Open clean overlay <span aria-hidden="true">↗</span></button></div>
+ <div class="header-actions"><span class="connection" id="connected"><span class="connection-dot"></span><span id="connectionLabel">Connecting</span></span><span class="version">v0.1.5</span><button id="openOverlay" class="subtle-button">Open clean overlay <span aria-hidden="true">↗</span></button></div>
 </header>
 <div id="banner" class="banner hidden" role="alert"></div>
 <div id="authGate" class="auth-gate hidden"><div class="auth-card"><h2>Connect to Field Scoreboard</h2><p>For access from another computer, enter the API token from the scoreboard host.</p><form id="authForm"><label>API token<input type="password" id="authToken" required autocomplete="off"></label><button class="primary">Connect</button></form></div></div>
@@ -41,7 +41,7 @@
   </div>
   <div class="card clock-card" data-clock="shot"><div class="card-heading"><h3>Shot clock</h3><span class="badge-soft" id="shotState">Ready</span></div><div class="clock-reading shot" id="shotDisplay">24</div><div class="clock-buttons"><button class="green-button" data-clock-action="shot:start">▶ Start / Resume</button><button data-clock-action="shot:pause">Ⅱ Pause</button><button data-clock-action="shot:stop">■ Stop</button><button data-clock-action="shot:reset">↺ Reset</button></div>
    <div class="clock-presets" role="group" aria-label="Shot clock adjustment"><button type="button" data-clock-adjust="shot:-5" aria-label="Shot clock subtract 5 seconds">−5s</button><button type="button" data-clock-adjust="shot:-1" aria-label="Shot clock subtract 1 second">−1s</button><button type="button" data-clock-adjust="shot:1" aria-label="Shot clock add 1 second">+1s</button><button type="button" data-clock-adjust="shot:5" aria-label="Shot clock add 5 seconds">+5s</button></div>
-   <section class="shot-duration-presets" aria-labelledby="shotPresetsHeading" aria-describedby="shotPresetsHelp"><h4 id="shotPresetsHeading">Duration presets</h4><p id="shotPresetsHelp">Applies immediately</p><div class="shot-presets"><button data-shot-preset="14">14s</button><button data-shot-preset="24">24s</button><button data-shot-preset="30">30s</button></div><p class="clock-follow-note">Reset / 14s / 24s / 30s: shot clock resumes automatically if the match clock is running.</p></section>
+   <section class="shot-duration-presets" aria-labelledby="shotPresetsHeading" aria-describedby="shotPresetsHelp"><div class="shot-presets-heading"><div><h4 id="shotPresetsHeading">Duration presets</h4><p id="shotPresetsHelp">Applies immediately</p></div><button type="button" class="outline" id="editShotPresets" aria-haspopup="dialog" aria-controls="shotPresetDialog" aria-label="Edit shot clock duration presets" disabled>Edit</button></div><div class="shot-presets"><button data-shot-preset="14">14s</button><button data-shot-preset="25">25s</button><button data-shot-preset="28">28s</button></div><p class="clock-follow-note">Reset / 14s / 25s / 28s: shot clock resumes automatically if the match clock is running.</p></section>
    <section class="clock-setup" aria-labelledby="shotSetupHeading"><h4 id="shotSetupHeading">Clock setup</h4><p class="clock-setup-help">Duration applies with Set. Output format applies immediately.</p><div class="clock-inputs"><fieldset class="duration-group number-group"><legend>Seconds</legend><div class="touch-stepper"><button type="button" data-step-input="shotSeconds:-1" aria-label="Subtract one shot-clock second">−</button><input type="number" inputmode="numeric" min="1" max="3600" id="shotSeconds" aria-label="Shot clock seconds" value="24"><button type="button" data-step-input="shotSeconds:1" aria-label="Add one shot-clock second">+</button></div></fieldset><label class="clock-format-group">Output format<select id="shotFormat"><option>SS</option><option>SS.t</option><option>MM:SS</option></select></label></div><label class="toggle-control shot-auto-hide"><input id="shotAutoHide" type="checkbox"><span class="toggle-track" aria-hidden="true"></span><span><strong>Auto-hide shot clock</strong><small>Hide on OBS overlay when shot time ≥ remaining match time</small></span></label><span id="shotVisibilityHint" class="shot-visibility-note" role="status"></span></section>
    <button type="button" class="primary clock-set" data-clock-set="shot">Set shot clock</button>
   </div>
@@ -119,6 +119,15 @@
      <p class="note" id="ocr-main-format-off">Automatic switching is off. The clock uses your normal Match Clock output format.</p>
      <p class="note" id="ocr-main-format-help">ScoreSight controls the clock while Follow OCR is active. These settings only change how time is displayed. Your normal Match Clock format returns when you take manual control.</p>
     </div>
+    <section class="ocr-protection" aria-labelledby="shotProtectionHeading">
+     <h5 id="shotProtectionHeading">Shot clock OCR protection</h5>
+     <label class="toggle-control" for="shotOCRProtection"><input id="shotOCRProtection" type="checkbox" role="switch" aria-describedby="shotProtectionHelp"><span class="toggle-track" aria-hidden="true"></span><span>Keep shot clock hidden after Auto-hide</span></label>
+     <div id="shotProtectionHelp">
+      <p class="note">Prevents incorrect OCR readings from making the shot clock reappear when the physical scoreboard replaces numbers with text or symbols.</p>
+      <p class="note">Once automatically hidden, the shot clock remains hidden even if ScoreSight detects new numbers. Normal visibility resumes when the Match clock reset is confirmed or a new period begins.</p>
+      <p class="note">Requires Auto-hide and OCR control of both clocks.</p>
+     </div>
+    </section>
     <div class="ocr-readings"><div><span>Recognised value</span><output id="ocr-main-recognized">—</output></div><div><span>Last accepted value</span><output id="ocr-main-accepted">—</output></div></div>
     <p id="ocr-main-reading" class="ocr-reading" role="status">Unconfigured — manual</p><p id="ocr-main-warning" class="ocr-field-warning" role="status"></p>
     <div class="ocr-actions"><button type="button" id="ocr-main-follow" class="green-button" aria-pressed="false" aria-label="Follow OCR for match clock">Follow OCR</button><button type="button" id="ocr-main-manual" aria-label="Take manual control of match clock">Take manual control</button></div>
@@ -230,6 +239,39 @@
  </section>
  <section class="card roadmap" id="scoreSightReference"><h3>Optional ScoreSight connection</h3><p>Connect ScoreSight under Live control → ScoreSight OCR. Map clocks, scores, fouls and numeric period independently at the bottom of Live control. Automatic sport rules are not implemented.</p><div class="scoresight-filters"><h4>Recommended ScoreSight recognition filters</h4><label for="matchClockRegex">Match clock — Universal regex</label><div class="regex-copy"><textarea id="matchClockRegex" rows="2" readonly spellcheck="false" aria-describedby="matchClockRegexHelp">^(?:\d{1,3}:[0-5]\d|[0-5]?\d(?:\.\d{1,2})?)$</textarea><button id="copyMatchClockRegex" type="button" class="primary">Copy regex</button></div><p id="matchClockRegexHelp">Supports readings such as 08:00, 8:00, 59, 59.9, 59.99, 09.10 and 9.10. This reference is available offline; copying does not change ScoreSight settings.</p><ol class="recognition-instructions"><li>Select the Time detection box in ScoreSight.</li><li>Open Box settings.</li><li>Replace the regex field below Format with the copied pattern.</li><li>Verify that readings are accepted.</li></ol></div></section>
 </section>
+<dialog id="shotPresetDialog" class="touch-choice-dialog shot-preset-dialog" aria-labelledby="shotPresetTitle" aria-describedby="shotPresetHelp">
+ <form id="shotPresetForm">
+  <h3 id="shotPresetTitle">Shot clock duration presets</h3>
+  <p id="shotPresetHelp">Choose 1–3600 whole seconds for each button. Saving leaves both clocks unchanged.</p>
+  <fieldset class="number-group"><legend>Preset 1 (seconds)</legend>
+   <div class="touch-stepper">
+    <button type="button" data-number-step="shotPreset1:-1" aria-label="Subtract one second from preset 1">−</button>
+    <input id="shotPreset1" type="number" inputmode="numeric" min="1" max="3600" required aria-label="Preset 1 seconds">
+    <button type="button" data-number-step="shotPreset1:1" aria-label="Add one second to preset 1">+</button>
+   </div>
+  </fieldset>
+  <fieldset class="number-group"><legend>Preset 2 (seconds)</legend>
+   <div class="touch-stepper">
+    <button type="button" data-number-step="shotPreset2:-1" aria-label="Subtract one second from preset 2">−</button>
+    <input id="shotPreset2" type="number" inputmode="numeric" min="1" max="3600" required aria-label="Preset 2 seconds">
+    <button type="button" data-number-step="shotPreset2:1" aria-label="Add one second to preset 2">+</button>
+   </div>
+  </fieldset>
+  <fieldset class="number-group"><legend>Preset 3 (seconds)</legend>
+   <div class="touch-stepper">
+    <button type="button" data-number-step="shotPreset3:-1" aria-label="Subtract one second from preset 3">−</button>
+    <input id="shotPreset3" type="number" inputmode="numeric" min="1" max="3600" required aria-label="Preset 3 seconds">
+    <button type="button" data-number-step="shotPreset3:1" aria-label="Add one second to preset 3">+</button>
+   </div>
+  </fieldset>
+  <p id="shotPresetError" role="alert"></p>
+  <button type="button" class="outline" id="restoreShotPresets">Restore defaults</button>
+  <div class="shot-preset-actions">
+   <button type="button" id="cancelShotPresets">Cancel</button>
+   <button type="submit" class="primary" id="saveShotPresets">Save</button>
+  </div>
+ </form>
+</dialog>
 <dialog id="touchChoiceDialog" class="touch-choice-dialog" aria-labelledby="touchChoiceHeading"><div class="touch-choice-header"><strong id="touchChoiceHeading">Choose option</strong><button id="touchChoiceClose" type="button" class="outline" aria-label="Close selection menu">Close ✕</button></div><div id="fontWeightRow" class="font-weight-row" hidden><button type="button" id="elementBold" role="switch" aria-checked="false" aria-label="Bold"><span>Bold</span><span class="font-weight-state" aria-hidden="true">Off</span></button></div><div id="touchChoiceList" class="touch-choice-list" role="listbox" aria-labelledby="touchChoiceHeading"></div></dialog>
 <footer>Field Scoreboard · Free &amp; open source · Windows &amp; Linux</footer>
 </div></body></html>

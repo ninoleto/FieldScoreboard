@@ -358,6 +358,15 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 			err = errors.New("unknown profile action")
 		}
 		s.done(w, err)
+	case p == "shot-presets" && r.Method == "POST":
+		var v struct {
+			Seconds ShotPresets `json:"seconds"`
+		}
+		if err := decode(r, &v); err != nil {
+			apiErr(w, 400, err.Error())
+			return
+		}
+		s.done(w, s.App.SetShotPresets(v.Seconds))
 	case p == "game" && r.Method == "POST":
 		var v struct {
 			Field string          `json:"field"`

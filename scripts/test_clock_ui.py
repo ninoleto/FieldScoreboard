@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright
 from ui_touch_checks import choose,navigate,no_overflow
 from ui_duration_presets import verify_duration_presets
 from ui_shot_presets import verify_shot_presets
+from ui_shot_checks import check_combined_buttons, check_preset_edits, check_protection, check_shot_zoom
 
 parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('binary');args=parser.parse_args()
 root=Path(__file__).resolve().parents[1];binary=Path(args.binary).resolve();(root/'.test').mkdir(exist_ok=True)
@@ -22,12 +23,14 @@ def wait(predicate):
         time.sleep(.05)
     raise AssertionError('State did not reach expected condition')
 def set_clock(target,seconds,direction='down'):return request(f'/api/clock/{target}/set',{'seconds':seconds,'direction':direction})
+readings={'main':'05:00','shot':'24','status':200}
 class Source(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_GET(self):
         assert self.path=='/json'
-        self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers()
-        self.wfile.write(json.dumps([{'name':'Time','text':'05:00','state':'Success'},{'name':'Shot Clock','text':'24','state':'Success'}]).encode())
+        sample=readings.copy()
+        self.send_response(sample['status']);self.send_header('Content-Type','application/json');self.end_headers()
+        self.wfile.write(json.dumps([{'name':'Time','text':sample['main'],'state':'Success'},{'name':'Shot Clock','text':sample['shot'],'state':'Success'}]).encode())
 source=ThreadingHTTPServer(('127.0.0.1',0),Source);threading.Thread(target=source.serve_forever,daemon=True).start()
 
 with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
@@ -69,8 +72,11 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
             no_overflow(page);page.locator('.clock-grid').screenshot(path=str(root/f'.test/clocks17-{width}.png'))
             if width==1920:
                 page.locator('.both-clocks').scroll_into_view_if_needed();page.screenshot(path=str(root/'.test/clocks17-maximized-1920x1080.png'))
+                check_combined_buttons(page, request)
+                set_clock('shot', 60)
             verify_duration_presets(page,request,wait,root,width)
             verify_shot_presets(page,request,wait,width)
+            check_preset_edits(page,request,root,width)
             set_clock('main',600);set_clock('shot',60)
             # Actual click/tap/keyboard requests, every shortcut on both clocks.
             for state in ('paused','running') if width==1920 else ('paused',):
@@ -111,17 +117,20 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
             page.locator('#mainMinutes').fill('10080');page.locator('#mainSeconds').fill('1');page.locator('[data-clock-set=main]').click()
             assert request('/api/state')['main']==before['main'] and request('/api/state')['shot']==before['shot']
             assert not errors,errors;page.close();print('Clock layout/actions/setup/format/footer:',width,'PASS',flush=True)
+        check_shot_zoom(browser,base,root)
         # OCR owns time actions only; appearance choices remain available.
         request('/api/ocr/connect',{'address':f'http://127.0.0.1:{source.server_port}'});wait(lambda s:s['ocr']['targets']['shot']['can_follow'])
         page=browser.new_page();page.goto(base);page.wait_for_function("()=>document.getElementById('connected').classList.contains('ok')")
         for target,format_id,value in [('main','mainFormat','MM:SS'),('shot','shotFormat','MM:SS')]:
             request('/api/ocr/follow',{'target':target});page.wait_for_function('(t)=>document.querySelector(`[data-clock-set="${t}"]`).disabled',arg=target)
             assert page.locator(f'[data-clock-adjust^="{target}:"]').evaluate_all('els=>els.length===4&&els.every(e=>e.disabled)')
-            assert page.locator('[data-clock-action="both:start"]').is_disabled()
+            assert page.locator('[data-clock-action^="both:"]').evaluate_all('bs=>bs.length===2&&bs.every(b=>b.disabled)')
             if target=='shot':
                 assert page.locator('[data-shot-preset]').evaluate_all('els=>els.length===3&&els.every(e=>e.disabled)')
+                page.wait_for_function("""()=>Array.from(document.querySelectorAll('[data-shot-preset]')).every(b=>
+                    getComputedStyle(b).backgroundColor==='rgb(98, 67, 40)' && getComputedStyle(b).color==='rgb(255, 255, 255)')""")
                 from urllib.error import HTTPError
-                for seconds in (14,24,30):
+                for seconds in (14,25,28):
                     held=request('/api/state')['shot']
                     try:request('/api/clock/shot/set',{'seconds':seconds,'direction':'down'});raise AssertionError('OCR-owned preset accepted')
                     except HTTPError as error:assert error.code==400 and 'OCR' in error.read().decode()
@@ -138,7 +147,7 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
             assert request('/api/state')[target]['state']=='paused'
         # Existing conditional shot reset/presets remain immediate.
         set_clock('main',600);request('/api/clock/main/start',{})
-        for seconds in (14,24,30):
+        for seconds in (14,25,28):
             page.locator(f'[data-shot-preset="{seconds}"]').click();wait(lambda s:s['shot']['duration_seconds']==seconds and s['shot']['state']=='running')
         page.locator('[data-clock-action="main:pause"]').click();wait(lambda s:s['main']['state']=='paused')
         page.locator('[data-clock-action="shot:reset"]').click();wait(lambda s:s['shot']['state']=='ready')
@@ -154,8 +163,10 @@ with tempfile.TemporaryDirectory() as folder,sync_playwright() as p:
         with page.expect_response(lambda r:r.url.endswith('/api/game') and r.request.method=='POST') as toggle:
             page.keyboard.press('Space')
         assert toggle.value.json()['shot_auto_hide'];wait(lambda s:s['shot_auto_hide'])
+        check_protection(browser,base,request,wait,readings)
         final=request('/api/state');proc.terminate();proc.wait(timeout=5);proc=start();after=request('/api/state')
         for key in ('main_clock_format','shot_clock_format'):assert after['layout'][key]==final['layout'][key]
+        assert after['shot_ocr_protection'] and not after['shot_ocr_latched'] and after['shot_presets']==[14,17,28]
         assert after['shot_auto_hide'] and after['main']['state']==after['shot']['state']=='ready'
         print('Clock OCR guards, immediate formats, presets/reset, auto-hide and restart PASS',flush=True)
     finally:browser.close();proc.terminate();proc.wait(timeout=5);log.close();source.shutdown();source.server_close()

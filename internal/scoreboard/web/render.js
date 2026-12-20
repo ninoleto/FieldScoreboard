@@ -49,7 +49,7 @@
   for(const id of fieldIDs){const node=e.nodes[id];const item=layout.elements[id];if(!item)continue;
    if(!(skipDrag===id)){node.style.left=item.x+'px';node.style.top=item.y+'px'}
    node.style.fontSize=item.size+'px';node.style.fontWeight=item.bold?'800':'400';node.style.fontFamily=families[item.font]||families.sans;
-   node.style.color=item.color;node.dataset.align=item.align;node.style.display=(item.visible && !(id==='shot_clock' && s.shot_visible===false && !stage.classList.contains('stage-editor')))?'':'none';
+   node.style.color=item.color;node.dataset.align=item.align;node.style.display=(item.visible && !(id==='shot_clock' && s.shot_visible===false))?'':'none';
    // Scale content (including foul dots), with the text anchor fixed at X/Y.
    // Natural width can grow as digits/names change; there is no clipping box.
    const t=item.transform,anchor=item.align==='right'?100:item.align==='center'?50:0;

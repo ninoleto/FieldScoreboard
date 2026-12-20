@@ -29,6 +29,8 @@ No dedicated Bitfocus Companion plugin is required. Field Scoreboard provides a 
 
 The builder supports combined/individual clock Start, Pause, Stop, Reset, clock duration and signed adjustment, home/away scores and fouls, team names, numbered period, OT on/off, optional shot-clock hiding on/off, reset game and GET state. It uses the existing authenticated REST API; no extra software service is needed.
 
+Editing [shot clock presets](USER_GUIDE.md#shot-clock-presets) changes the three Live control buttons only. A Bitfocus Companion duration action still sends the seconds in its JSON body. Reset uses the last applied duration.
+
 ## Troubleshooting
 
 - **ECONNREFUSED:** The Scoreboard has not been restarted after enabling LAN, the selected address is wrong, or the port is blocked. A listening wildcard `0.0.0.0` is never a remote destination.

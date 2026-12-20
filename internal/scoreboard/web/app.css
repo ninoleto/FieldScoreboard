@@ -285,10 +285,12 @@ button.touch-select-trigger{display:flex;width:100%;justify-content:space-betwee
 .ocr-target{padding:20px;border:1px solid #607894;border-radius:12px;min-width:0;background:#101d2d}
 .ocr-match-target{grid-column:1/-1}
 .ocr-target h4{font-size:22px;margin:0}.ocr-source{display:grid;gap:10px;font-size:18px;min-width:0}
-.ocr-time-format{margin:18px 0;padding:14px;border:1px solid #607894;border-radius:10px;display:grid;gap:14px;min-width:0}
-.ocr-time-format .toggle-control{min-height:64px;font-size:20px;line-height:1.4;gap:14px}
+.ocr-time-format,.ocr-protection{margin:18px 0;padding:14px;border:1px solid #607894;border-radius:10px;display:grid;gap:14px;min-width:0}
+.ocr-time-format .toggle-control,.ocr-protection .toggle-control{min-height:64px;font-size:20px;line-height:1.4;gap:14px}
 .ocr-time-format button{min-height:64px}
-.ocr-time-format .note{margin:0;font-size:14px}.ocr-time-format .toggle-control:has(input:disabled){opacity:.6}
+.ocr-protection h5{font-size:20px;margin:0}
+.ocr-protection #shotProtectionHelp{display:grid;gap:12px;line-height:1.5}
+.ocr-protection .note,.ocr-time-format .note{margin:0;font-size:14px}.ocr-time-format .toggle-control:has(input:disabled){opacity:.6}
 .ocr-target .ocr-readings{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ocr-target .ocr-readings>div{padding:12px}
 .ocr-reading,.ocr-field-warning{font-size:18px}.ocr-field-warning:empty,#ocrWarning:empty{display:none}.ocr-owner{font-size:14px;color:#b5ffdb}
 @media(max-width:1100px){.ocr-targets{grid-template-columns:1fr}}
@@ -355,9 +357,23 @@ button.touch-select-trigger{display:flex;width:100%;justify-content:space-betwee
 .clock-inputs .clock-format-group{min-width:0}
 .shot-duration-presets{margin-top:20px}
 .shot-duration-presets h4{font-size:20px;margin:0 0 8px}
-.shot-duration-presets #shotPresetsHelp{font-size:18px;color:#bed0e0;margin:0 0 12px}
+.shot-presets-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.shot-duration-presets #shotPresetsHelp{font-size:18px;color:#bed0e0;margin:0}
+#editShotPresets{min-height:64px;min-width:80px;font-size:18px}
+.shot-preset-dialog form{display:grid;gap:14px;padding:18px;overflow:auto;overscroll-behavior:contain}
+.shot-preset-dialog h3,.shot-preset-dialog p{margin:0}
+#shotPresetHelp{font-size:16px;line-height:1.5;color:#bed0e0}
+#shotPresetError{color:#ffabb2}
+#shotPresetError:empty{display:none}
+.shot-preset-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.shot-preset-actions button,#restoreShotPresets{min-height:64px;font-size:18px}
+@media(max-width:360px){.shot-preset-dialog form{padding:10px}}
 .shot-duration-presets .shot-presets{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
-.shot-duration-presets .shot-presets button{min-height:64px;font-size:20px}
+.shot-duration-presets .shot-presets button{min-height:64px;font-size:20px;padding-inline:4px;color:#fff;background:#984500;border-color:#dc842e}
+.shot-presets button:enabled:hover{background:#ae5205;border-color:#ffab53}
+.shot-presets button:enabled:active{background:#753300;border-color:#ffc277}
+.shot-presets button:focus-visible{outline:3px solid #8bc1ff;outline-offset:2px}
+.shot-presets button:disabled{background:#624328;border-color:#946539;color:#fff;opacity:1}
 .shot-duration-presets .clock-follow-note{font-size:16px;margin-top:12px}
 .clock-setup .shot-auto-hide{min-height:64px;font-size:18px}
 .clock-setup .shot-auto-hide small,.clock-setup .shot-visibility-note{font-size:16px}

@@ -9,10 +9,10 @@ def verify_shot_presets(page,request,wait,width):
     group=card.locator('.shot-duration-presets')
     assert group.locator('h4').inner_text()=='Duration presets'
     assert group.locator('#shotPresetsHelp').inner_text()=='Applies immediately'
-    note='Reset / 14s / 24s / 30s: shot clock resumes automatically if the match clock is running.'
+    note='Reset / 14s / 25s / 28s: shot clock resumes automatically if the match clock is running.'
     assert page.locator('.clock-follow-note').count()==1 and group.locator('.clock-follow-note').inner_text()==note
     assert group.locator('.shot-presets').evaluate("e=>e.nextElementSibling.matches('.clock-follow-note')")
-    assert group.locator('[data-shot-preset]').all_inner_texts()==['14s','24s','30s']
+    assert group.locator('[data-shot-preset]').all_inner_texts()==['14s','25s','28s']
     assert group.locator('[data-shot-preset]').evaluate_all('els=>els.every(e=>e.getBoundingClientRect().height>=64&&parseFloat(getComputedStyle(e).fontSize)>=20)')
     setup=card.locator('.clock-setup')
     assert setup.locator('[data-shot-preset],.clock-follow-note').count()==0
@@ -23,11 +23,11 @@ def verify_shot_presets(page,request,wait,width):
         request('/api/clock/main/set',{'seconds':600,'direction':'down'})
         request('/api/clock/main/start',{})
         if state=='paused':request('/api/clock/main/pause',{})
-        for seconds in (14,24,30):
+        for seconds in (14,25,28):
             before=request('/api/state');button=group.locator(f'[data-shot-preset="{seconds}"]')
             with page.expect_response(lambda r:r.url.endswith('/api/clock/shot/set') and r.request.method=='POST') as event:
                 if width==375:button.tap()
-                elif seconds==24:button.focus();page.keyboard.press('Space')
+                elif seconds==25:button.focus();page.keyboard.press('Space')
                 else:button.click()
             assert event.value.ok and event.value.request.post_data_json=={'seconds':seconds,'direction':'down'}
             after=wait(lambda s:s['shot']['duration_seconds']==seconds and s['shot']['state']==('running' if state=='running' else 'ready'))

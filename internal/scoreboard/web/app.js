@@ -21,7 +21,7 @@
   if(!res.ok)throw Error(j.error||`HTTP ${res.status}`);
   $('authGate').classList.add('hidden');return j;
  }
- async function action(path,body){if(opBusy)return;opBusy=true;const epoch=++stateEpoch;try{const response=await api(path,'POST',body);if(epoch===stateEpoch){s=response;draw()}return true}catch(err){message(err.message);return false}finally{opBusy=false}}
+ async function action(path,body,onError=message){if(opBusy)return;opBusy=true;const epoch=++stateEpoch;try{const response=await api(path,'POST',body);if(epoch===stateEpoch){s=response;draw()}return true}catch(err){onError(err.message);return false}finally{opBusy=false}}
  async function poll(){if(pollBusy||opBusy||layoutSaveBusy||ocrPending)return;pollBusy=true;const epoch=stateEpoch;try{const response=await api('/api/state');if(epoch!==stateEpoch)return;s=response;$('connected').classList.add('ok');$('connected').classList.remove('bad');$('connectionLabel').textContent='Connected';draw()}catch(err){if(epoch!==stateEpoch)return;$('connected').classList.add('bad');$('connected').classList.remove('ok');$('connectionLabel').textContent='Offline';if(!String(err).includes('token'))message(err.message)}finally{pollBusy=false}}
  const ocrControls=window.FieldOCRControls.create({api,begin:()=>{ocrPending++;return ++stateEpoch},finish:()=>{ocrPending--},apply:(state,epoch)=>{if(epoch===stateEpoch){s=state;draw()}},message});
  const floatingPreview=window.FieldFloatingPreview.create({getView:()=>({tab,state:s,layout:tab==='editor'?layout:s?.layout})});
@@ -45,8 +45,10 @@
   if(!mainDraftDirty){$('mainSeconds').value=s.main.duration_seconds%60;$('mainMinutes').value=Math.floor(s.main.duration_seconds/60);$('mainDirection').value=s.main.direction}
   if(!shotDraftDirty)$('shotSeconds').value=s.shot.duration_seconds;
   syncDurationPresets();
+  syncShotPresets();
   $('shotAutoHide').checked=!!s.shot_auto_hide;
-  $('shotVisibilityHint').textContent=s.shot_auto_hide && s.shot_visible===false ? 'Shot clock hidden on OBS overlay (match time ≤ shot time).' : '';
+  $('shotOCRProtection').checked=!!s.shot_ocr_protection;
+  $('shotVisibilityHint').textContent=s.shot_ocr_latched ? 'Shot clock hidden by OCR protection until the next period.' : s.shot_auto_hide && s.shot_visible===false ? 'Shot clock hidden on OBS overlay (match time ≤ shot time).' : '';
   if(!networkDirty){$('networkLan').checked=!/^127\.0\.0\.1:|^localhost:/.test(s.listen);$('networkPort').value=s.listen.split(':').pop()}
   const enabled=$('networkLan').checked;
   $('lanExplanation').textContent=enabled?'ON — trusted LAN devices can connect after restart':'OFF — only this computer can connect';
@@ -113,7 +115,48 @@
   if(!Number.isSafeInteger(seconds)||seconds<1||(id==='shot'&&seconds>3600)||seconds>7*86400){message('Duration must be at least 1 second and within the clock limit.');return}
   if(await action(`/api/clock/${id}/set`,{seconds,direction:dir})){if(id==='main')mainDraftDirty=false;else shotDraftDirty=false;draw()}
  }));
- document.querySelectorAll('[data-shot-preset]').forEach(b=>b.addEventListener('click',async()=>{if(await action('/api/clock/shot/set',{seconds:Number(b.dataset.shotPreset),direction:'down'})){shotDraftDirty=false;draw()}}));
+ const shotButtons=[...document.querySelectorAll('[data-shot-preset]')];
+ const presetDefaults=shotButtons.map(b=>Number(b.dataset.shotPreset));
+ const presetDialog=$('shotPresetDialog'),presetForm=$('shotPresetForm');
+ const presetInputs=[...presetForm.querySelectorAll('input')];
+ function syncShotPresets(){
+  const values=s.shot_presets||presetDefaults;
+  $('editShotPresets').disabled=false;
+  for(const [i,button] of shotButtons.entries()){
+   if(Number(button.dataset.shotPreset)===values[i])continue;
+   button.dataset.shotPreset=values[i];
+   button.textContent=values[i]+'s';
+  }
+  const note=document.querySelector('.clock-follow-note');
+  const text='Reset / '+values.map(n=>n+'s').join(' / ')+': shot clock resumes automatically if the match clock is running.';
+  if(note.textContent!==text)note.textContent=text;
+ }
+ function fillShotPresets(values){
+  $('shotPresetError').textContent='';
+  presetInputs.forEach((input,i)=>input.value=values[i]);
+ }
+ $('editShotPresets').addEventListener('click',()=>{
+  fillShotPresets(s.shot_presets||presetDefaults);
+  presetDialog.showModal();
+  presetForm.scrollTop=0;
+ });
+ $('restoreShotPresets').addEventListener('click',()=>fillShotPresets(presetDefaults));
+ $('cancelShotPresets').addEventListener('click',()=>presetDialog.close());
+ presetDialog.addEventListener('cancel',event=>{if($('saveShotPresets').disabled)event.preventDefault()});
+ presetDialog.addEventListener('close',()=>$('editShotPresets').focus({preventScroll:true}));
+ presetForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const seconds=presetInputs.map(input=>input.valueAsNumber);
+  const error=$('shotPresetError');
+  if(opBusy){error.textContent='Wait for the current action to finish, then save again.';return}
+  error.textContent='';
+  for(const control of presetForm.elements)control.disabled=true;
+  const saved=await action('/api/shot-presets',{seconds},text=>error.textContent=text);
+  for(const control of presetForm.elements)control.disabled=false;
+  if(saved)presetDialog.close();
+  else $('saveShotPresets').focus();
+ });
+ shotButtons.forEach(b=>b.addEventListener('click',async()=>{if(await action('/api/clock/shot/set',{seconds:Number(b.dataset.shotPreset),direction:'down'})){shotDraftDirty=false;draw()}}));
  // These shortcuts edit pending setup only, including while the clock follows OCR.
  function syncDurationPresets(){
   const minutes=$('mainMinutes').value,seconds=$('mainSeconds').value;
@@ -168,6 +211,9 @@
    next.focus({preventScroll:true});next.click();
   });
  }
+ $('shotOCRProtection').addEventListener('change',async()=>{
+  if(!await action('/api/game',{field:'shot_ocr_protection',value:$('shotOCRProtection').checked}))$('shotOCRProtection').checked=!!s?.shot_ocr_protection;
+ });
  $('shotAutoHide').addEventListener('change',()=>action('/api/game',{field:'shot_auto_hide',value:$('shotAutoHide').checked}));
  [['homeName','home_name'],['awayName','away_name']].forEach(([id,key])=>{$(id).addEventListener('change',()=>{let v=$(id).value.trim();if(v)action('/api/game',{field:key,value:v});else message('Team name cannot be empty')})});
  $('resetMatch').addEventListener('click',()=>{if(confirm('Reset BOTH scores, fouls, and period to initial values? Clocks will not be changed.'))action('/api/reset-game')});

@@ -47,6 +47,10 @@ type Snapshot struct {
 	Layout          Layout      `json:"layout"`
 	Listen          string      `json:"listen"`
 	OCR             OCRSnapshot `json:"ocr"`
+
+	ShotOCRProtection bool        `json:"shot_ocr_protection"`
+	ShotOCRLatched    bool        `json:"shot_ocr_latched"`
+	ShotPresets       ShotPresets `json:"shot_presets"`
 }
 type App struct {
 	mu           sync.Mutex
@@ -98,18 +102,7 @@ func (a *App) State() Snapshot {
 	if a.cfg.PeriodOvertime {
 		periodLabel = "OT"
 	}
-	// Display control only. The shot clock continues to use its own monotonic
-	// clock; changing visibility must never modify a running game timer.
-	shotVisible := true
-	if a.cfg.ShotAutoHide {
-		mainRemaining := a.main.value(now)
-		if a.main.Direction == "up" {
-			mainRemaining = a.main.Duration - mainRemaining
-		}
-		if mainRemaining <= 0 || a.shot.value(now) >= mainRemaining {
-			shotVisible = false
-		}
-	}
+	shotVisible := !a.ocr.protection.latched && !a.autoHideShotLocked(now)
 	main := cs(&a.main, a.cfg.Layout.MainClockFormat)
 	main.Display = a.mainClockDisplayLocked(now)
 	if format := a.ocrTimeFormatLocked(); a.ocrFollowingLocked("main") && format.Enabled {
@@ -127,7 +120,9 @@ func (a *App) State() Snapshot {
 	if a.ocrFollowingLocked("shot") {
 		shot.State = "ocr"
 	}
-	return Snapshot{Version: Version, HomeName: a.cfg.HomeName, AwayName: a.cfg.AwayName, HomeScore: a.cfg.HomeScore, AwayScore: a.cfg.AwayScore, HomeFouls: a.cfg.HomeFouls, AwayFouls: a.cfg.AwayFouls, Period: a.cfg.Period, PeriodFormat: a.cfg.PeriodFormat, PeriodLabel: periodLabel, PeriodOvertime: a.cfg.PeriodOvertime, ShotAutoHide: a.cfg.ShotAutoHide, ShotVisible: shotVisible, Main: main, Shot: shot, Layout: cloneLayout(a.cfg.Layout), Listen: a.cfg.Listen, ActiveListen: a.activeListen, RestartRequired: a.cfg.Listen != a.activeListen, OCR: a.ocrSnapshotLocked(now)}
+	return Snapshot{Version: Version, HomeName: a.cfg.HomeName, AwayName: a.cfg.AwayName, HomeScore: a.cfg.HomeScore, AwayScore: a.cfg.AwayScore, HomeFouls: a.cfg.HomeFouls, AwayFouls: a.cfg.AwayFouls, Period: a.cfg.Period, PeriodFormat: a.cfg.PeriodFormat, PeriodLabel: periodLabel, PeriodOvertime: a.cfg.PeriodOvertime, ShotAutoHide: a.cfg.ShotAutoHide, ShotVisible: shotVisible,
+		ShotOCRProtection: a.cfg.ShotOCRProtection, ShotOCRLatched: a.ocr.protection.latched, ShotPresets: a.cfg.ShotPresets,
+		Main: main, Shot: shot, Layout: cloneLayout(a.cfg.Layout), Listen: a.cfg.Listen, ActiveListen: a.activeListen, RestartRequired: a.cfg.Listen != a.activeListen, OCR: a.ocrSnapshotLocked(now)}
 }
 
 // RotateToken atomically persists a fresh API token and immediately invalidates
@@ -176,7 +171,13 @@ func (a *App) updateConfig(fn func(*Config) error) error {
 	if err := saveConfig(a.path, c); err != nil {
 		return err
 	}
+	previous := a.cfg
 	a.cfg = c
+	// Only committed operator changes can clear or arm protection here.
+	if previous.ShotAutoHide != c.ShotAutoHide || previous.ShotOCRProtection != c.ShotOCRProtection || c.Period > previous.Period {
+		a.ocr.protection = shotProtection{}
+		a.latchShotLocked(time.Now())
+	}
 	return nil
 }
 func (a *App) UpdateGame(field string, value json.RawMessage) error {
@@ -205,6 +206,12 @@ func (a *App) UpdateGame(field string, value json.RawMessage) error {
 			} else {
 				c.AwayName = n
 			}
+		case "shot_ocr_protection":
+			var enabled *bool
+			if err := json.Unmarshal(value, &enabled); err != nil || enabled == nil {
+				return errors.New("expected a boolean")
+			}
+			c.ShotOCRProtection = *enabled
 		case "period_overtime", "shot_auto_hide":
 			var enabled bool
 			if err := json.Unmarshal(value, &enabled); err != nil {
@@ -286,7 +293,7 @@ func (a *App) SetClock(which string, seconds int, dir string) error {
 	if which == "shot" && dir != "down" {
 		return errors.New("shot clock only counts down")
 	}
-	if seconds < 1 || seconds > 7*86400 || (which == "shot" && seconds > 3600) {
+	if seconds < 1 || seconds > 7*86400 || (which == "shot" && seconds > maxShotSeconds) {
 		return errors.New("invalid clock duration")
 	}
 	return a.updateConfigWithClock(which, seconds, dir)

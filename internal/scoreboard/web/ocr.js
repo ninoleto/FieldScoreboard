@@ -95,7 +95,9 @@ window.FieldOCRControls={create({api,begin,finish,apply,message}){
    });
   }
   const clockOwned=follows('main')||follows('shot');
-  document.querySelectorAll('[data-clock-action^="both:"]').forEach(b=>b.disabled=clockOwned);
+  const mainRunning=state.main.state==='running',shotRunning=state.shot.state==='running';
+  document.querySelector('[data-clock-action="both:start"]').disabled=clockOwned||(mainRunning&&shotRunning);
+  document.querySelector('[data-clock-action="both:pause"]').disabled=clockOwned||(!mainRunning&&!shotRunning);
   $('bothOCRHelp').hidden=!clockOwned;
   for(const target of ['home_score','away_score','home_fouls','away_fouls','period']){
    document.querySelectorAll(`[data-adjust^="${target}:"],[data-exact="${target}"]`).forEach(b=>b.disabled=follows(target)||(target==='period'&&!!b.dataset.adjust&&state.period_overtime));

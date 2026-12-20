@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-const Version = "0.1.4"
+const Version = "0.1.5"
 const CanvasW = 1920
 const CanvasH = 1080
 
@@ -68,6 +68,9 @@ type Config struct {
 	MainDirection  string       `json:"main_direction"`
 	Layout         Layout       `json:"layout"`
 	OCR            *OCRSettings `json:"ocr,omitempty"`
+
+	ShotOCRProtection bool        `json:"shot_ocr_protection,omitempty"`
+	ShotPresets       ShotPresets `json:"shot_presets"`
 }
 
 func DefaultLayout() Layout {
@@ -95,7 +98,7 @@ func DefaultConfig() (Config, error) {
 	if _, err := rand.Read(b); err != nil {
 		return Config{}, err
 	}
-	return Config{Version: 1, Listen: "127.0.0.1:8790", Token: hex.EncodeToString(b), HomeName: "HOME", AwayName: "AWAY", Period: 1, MainDuration: 1200, ShotDuration: 24, MainDirection: "down", Layout: DefaultLayout()}, nil
+	return Config{Version: 1, Listen: "127.0.0.1:8790", Token: hex.EncodeToString(b), HomeName: "HOME", AwayName: "AWAY", Period: 1, MainDuration: 1200, ShotDuration: 24, ShotPresets: defaultShotPresets(), MainDirection: "down", Layout: DefaultLayout()}, nil
 }
 func ConfigPath() (string, error) {
 	d, e := os.UserConfigDir()
@@ -149,7 +152,7 @@ func LoadOrCreate(path string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	var c Config
+	c := Config{ShotPresets: defaultShotPresets()}
 	if err = json.Unmarshal(b, &c); err != nil {
 		return c, err
 	}
@@ -296,11 +299,16 @@ func ValidateConfig(c Config) error {
 	if c.PeriodFormat != "" && !validPeriodFormat(c.PeriodFormat) {
 		return errors.New("period format must be number, ordinal or quarter")
 	}
-	if c.MainDuration < 1 || c.MainDuration > 7*86400 || c.ShotDuration < 1 || c.ShotDuration > 3600 {
+	if c.MainDuration < 1 || c.MainDuration > 7*86400 || c.ShotDuration < 1 || c.ShotDuration > maxShotSeconds {
 		return errors.New("clock duration out of range")
 	}
 	if c.MainDirection != "up" && c.MainDirection != "down" {
 		return errors.New("main clock direction must be up/down")
+	}
+	for _, seconds := range c.ShotPresets {
+		if seconds < 1 || seconds > maxShotSeconds {
+			return errors.New("shot presets must be 1–3600 whole seconds")
+		}
 	}
 	return ValidateLayout(c.Layout)
 }
